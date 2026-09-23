@@ -17,6 +17,7 @@ links:
 | `pres_transform.py` | `transform_vz_nz.png` — пересчёт ВЗ→НЗ с формулами на реальном следе |
 | `pres_azimuth.py` | `azimuth_ox.png` — веер азимутов и зависимость O/X от направления трассы |
 | `pres_map_gan.py` | `map_validation.png` — карта трасс; `gan_arch.png` — архитектура модели шума |
+| `pres_relax.py` | `relax_curves.png` — переход дискретного правила в дифференцируемую форму; `relax_layers.png` — три слоя релаксации и правила детача |
 | `pres_train.py` | `train_curves.png` — кривые обучения; `artist_compare.png` — сравнение с ARTIST |
 
 Рисунки из основного эксперимента (`figures/`), на которые ссылается документ:
