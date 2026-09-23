@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from pyon import digi_formats as dfm, oblique_synth as obs                    # noqa: E402
 
@@ -39,11 +39,11 @@ def trace():
 def main(D=1000.0):
     fv, hv = trace()
     az = np.arange(0, 360, 5.0)
-    fig = plt.figure(figsize=(15.5, 5.4))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1.25, 1.35], wspace=.28, left=.04, right=.985,
-                          top=.83, bottom=.12)
+    fig = plt.figure(figsize=(19, 6.6))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1.25, 1.35], wspace=.30, left=.045, right=.965,
+                          top=.775, bottom=.13)
     fig.suptitle("Из ОДНОЙ вертикальной ионограммы — семейство наклонных: направление трассы меняет картину",
-                 fontsize=13.5, fontweight="bold", y=.955)
+                 fontsize=20, fontweight="bold", y=.965)
 
     # 1. веер трасс
     ax = fig.add_subplot(gs[0, 0], projection="polar")
@@ -53,8 +53,8 @@ def main(D=1000.0):
         ax.plot(np.radians(a), D, "o", ms=4.5, color="#1f4e79")
     ax.plot(0, 0, "*", ms=18, color="#c0392b", zorder=5)
     ax.set_rlim(0, D * 1.12); ax.set_rticks([500, 1000]); ax.set_yticklabels(["500", "1000 км"], fontsize=7)
-    ax.tick_params(labelsize=7.5); ax.grid(alpha=.35)
-    ax.set_title("1. Одна станция —\nтрассы по всем азимутам", fontsize=10, fontweight="bold", pad=14)
+    ax.tick_params(labelsize=11); ax.grid(alpha=.35)
+    ax.set_title("1. Трассы по всем азимутам", fontsize=15, fontweight="bold", pad=18)
 
     # 2. O и X на наклонной трассе: разделение по ЧАСТОТЕ задаётся гирочастотой и от азимута НЕ зависит
     ax = fig.add_subplot(gs[0, 1])
@@ -74,11 +74,12 @@ def main(D=1000.0):
     ax.text((fo[k] + fx[kx]) / 2, Px[kx] * .94, f"МПЧ_X − МПЧ_O = {fx[kx] - fo[k]:.2f} МГц",
             ha="center", fontsize=9, fontweight="bold")
     ax.text(.03, .97, "fo² = fx·(fx − fB)\nразделение задаёт гирочастота fB;\nот азимута НЕ зависит",
-            transform=ax.transAxes, va="top", fontsize=8.5, color="#333",
+            transform=ax.transAxes, va="top", fontsize=12, color="#333",
             bbox=dict(boxstyle="round,pad=.4", fc="#fffbe6", ec="#ddd"))
-    ax.set_xlabel("частота, МГц"); ax.set_ylabel("групповой путь P′, км")
-    ax.set_title(f"2. Обыкновенная и необыкновенная волны\nD = {D:.0f} км, fB = {fB} МГц", fontsize=10, fontweight="bold")
-    ax.grid(alpha=.3); ax.legend(fontsize=8, loc="lower right"); ax.margins(y=.12)
+    ax.set_xlabel("частота, МГц", fontsize=14); ax.set_ylabel("групповой путь P′, км", fontsize=14)
+    ax.tick_params(labelsize=12)
+    ax.set_title(f"2. Волны O и X,  D = {D:.0f} км", fontsize=15, fontweight="bold")
+    ax.grid(alpha=.3); ax.legend(fontsize=12, loc="lower right"); ax.margins(y=.12)
 
     # 3. что на самом деле зависит от азимута: НЕ частота, а высота (задержка) X-следа
     ax = fig.add_subplot(gs[0, 2]); ax2 = ax.twinx()
@@ -95,13 +96,13 @@ def main(D=1000.0):
             dh.append(float(np.median(hx[m] - ho[m])) if m.sum() else np.nan)
         ax.plot(az, dh, "-", lw=2.2, color=col, label=name.split("(")[0].strip())
         ax2.plot(az, ths, ":", lw=1.4, color=col, alpha=.6)
-    ax.set_xlabel("азимут трассы, ° от севера"); ax.set_ylabel("сдвиг X-следа по высоте h′x − h′o, км")
-    ax2.set_ylabel("угол θ между нормалью волны и полем, °", fontsize=8.5, color="#666")
-    ax2.tick_params(labelsize=7.5, colors="#666")
+    ax.set_xlabel("азимут трассы, ° от севера", fontsize=14); ax.set_ylabel("сдвиг h′x − h′o, км", fontsize=14)
+    ax.tick_params(labelsize=12)
+    ax2.set_ylabel("угол θ, °", fontsize=13, color="#666")
+    ax2.tick_params(labelsize=11, colors="#666")
     ax.set_xticks(np.arange(0, 361, 90)); ax.grid(alpha=.3)
-    ax.set_title("3. От азимута зависит ВЫСОТА X-следа, а не частота\n(сплошная — сдвиг, пунктир — угол θ)",
-                 fontsize=10, fontweight="bold")
-    ax.legend(fontsize=7.5, loc="best")
+    ax.set_title("3. От азимута зависит ВЫСОТА X-следа", fontsize=15, fontweight="bold")
+    ax.legend(fontsize=12, loc="upper center")
 
     fig.savefig(OUT / "azimuth_ox.png", dpi=145, bbox_inches="tight"); plt.close(fig)
     print("готово: azimuth_ox.png")

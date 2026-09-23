@@ -7,7 +7,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from pyon import canon, gates, repair as rp, scaler, training as T, validate as vd   # noqa: E402
 from pyon.training import masked_profile, hm_of                                     # noqa: E402
@@ -15,20 +15,32 @@ from pyon.external_test import load_net                                         
 
 OUT = ROOT / "research/presentation/fig"
 CMAP = ListedColormap(["black", "cyan", "lime", "yellow", "magenta"])
+RULE = {"S4": "форма S4: слой F1 лежит ниже F2,\nзначит его задержка обязана быть меньше — а она не меньше",
+        "S1": "форма S1: частота моды кратности 1\nобязана превышать частоту кратности 2",
+        "Q1": "форма Q1: нарушен порядок\nкритических частот слоёв",
+        "S3": "форма S3: верхний луч размечен\nбез парного нижнего той же кратности"}
 DEV = torch.device("cuda")
 
 
-def panel(ax, x, pm, title, sub=""):
+def panel(ax, x, pm, title, xlim, color="#222"):
     ax.imshow(x, origin="lower", aspect="auto", cmap="inferno", interpolation="nearest",
               extent=[canon.F_MIN, canon.F_MAX, canon.H_MIN, canon.H_MAX])
     if pm is not None:
         m = np.ma.masked_where(pm == 0, pm)
         ax.imshow(m, origin="lower", aspect="auto", cmap=CMAP, vmin=0, vmax=4, alpha=.95,
                   interpolation="nearest", extent=[canon.F_MIN, canon.F_MAX, canon.H_MIN, canon.H_MAX])
-    ax.set_title(title, fontsize=9.5, fontweight="bold")
-    if sub:
-        ax.set_xlabel(sub, fontsize=8)
-    ax.tick_params(labelsize=7)
+    ax.set_xlim(xlim); ax.set_ylim(80, 620)
+    ax.set_title(title, fontsize=15, fontweight="bold", color=color, pad=8)
+    ax.tick_params(labelsize=11)
+
+
+def span(pm, x):
+    """Диапазон частот, где вообще что-то есть, — чтобы не рисовать пустое поле."""
+    cols = np.flatnonzero(((pm > 0).sum(0) > 0) | ((x[0] > 0).sum(0) > 3))
+    if not len(cols):
+        return (canon.F_MIN, canon.F_MAX)
+    lo, hi = canon.f_axis[cols[0]], canon.f_axis[cols[-1]]
+    return (max(canon.F_MIN, lo - .6), min(canon.F_MAX, hi + .6))
 
 
 def main(n=700, weights="runs/E1/lognorm_30ep/weights.pt"):
@@ -70,24 +82,32 @@ def main(n=700, weights="runs/E1/lognorm_30ep/weights.pt"):
             break
         if r not in pick:
             pick.append(r)
-    fig, axes = plt.subplots(len(pick), 3, figsize=(13.5, 3.5 * len(pick)), constrained_layout=True)
-    fig.suptitle("Онтология на инференсе: что именно она ловит и что делает", fontsize=13.5, fontweight="bold")
+    n = len(pick)
+    fig, axes = plt.subplots(n, 3, figsize=(17, 5.4 * n))
+    fig.suptitle("Онтология на инференсе: что она ловит и что делает",
+                 fontsize=23, fontweight="bold", y=.995)
     for k, r in enumerate(pick):
-        panel(axes[k, 0], X[r["i"], 0].numpy() if torch.is_tensor(X) else X[r["i"], 0], None,
-              f"{r['station']} {r['time']}\nсырьё", "частота, МГц")
-        panel(axes[k, 1], X[r["i"], 0].numpy() if torch.is_tensor(X) else X[r["i"], 0], pm[r["i"]],
-              f"предсказание → НАРУШЕНИЕ {', '.join(r['codes'])}", "частота, МГц")
-        panel(axes[k, 2], X[r["i"], 0].numpy() if torch.is_tensor(X) else X[r["i"], 0], r["fixed"],
-              f"после ремонта: {r['act'][0]} {r['act'][1]}" if r["act"] else "починить не удалось", "частота, МГц")
-        axes[k, 0].set_ylabel("действующая высота, км", fontsize=8)
-        msg = re.sub(r"http\S*?#\S*?_m(\d+)", lambda g: {"1": "F2", "2": "F1", "3": "E", "4": "Es"}.get(g.group(1), "моды"), r["msg"])
-        msg = msg.replace(" -- ", ": ").replace("нарушена упорядоченность задержки по высоте отражения",
-                                                "S4 — порядок задержки по высоте отражения")
-        txt = (f"{msg}\n"
-               f"h′F: было {r['hF_b']:.0f} → стало {r['hF_a']:.0f} км   (ARTIST {r['hF_art']:.0f})      "
-               f"foF2: {r['fo_b']:.2f} → {r['fo_a']:.2f} МГц   (ARTIST {r['fo_art']:.2f}) — не изменилась")
-        axes[k, 1].text(.5, -.30, txt, transform=axes[k, 1].transAxes, ha="center", va="top",
-                        fontsize=7.6, color="#a83232", linespacing=1.6)
+        xi = X[r["i"], 0].numpy() if torch.is_tensor(X) else X[r["i"], 0]
+        xl = span(pm[r["i"]], X[r["i"]].numpy() if torch.is_tensor(X) else X[r["i"]])
+        panel(axes[k, 0], xi, None, f"сырьё\n{r['station']}  {r['time'][:10]}", xl)
+        panel(axes[k, 1], xi, pm[r["i"]], f"предсказание\nНАРУШЕНА ФОРМА {', '.join(r['codes'])}", xl, "#a83232")
+        panel(axes[k, 2], xi, r["fixed"],
+              f"после ремонта\n{'снять ' + r['act'][1] if r['act'] else 'не починено'}", xl, "#1a7a3a")
+        axes[k, 0].set_ylabel("действующая высота, км", fontsize=13)
+        for a in axes[k]:
+            a.set_xlabel("частота, МГц", fontsize=13)
+        axes[k, 1].text(.5, -.235, RULE.get(r["codes"][0], r["codes"][0]),
+                        transform=axes[k, 1].transAxes, ha="center", va="top",
+                        fontsize=13.5, color="#a83232", style="italic", linespacing=1.6)
+        axes[k, 2].text(.5, -.235, f"h′F  {r['hF_b']:.0f} → {r['hF_a']:.0f} км   (ARTIST {r['hF_art']:.0f})\n"
+                                   f"foF2 не изменилась: {r['fo_b']:.2f} МГц",
+                        transform=axes[k, 2].transAxes, ha="center", va="top",
+                        fontsize=13.5, color="#1a7a3a", linespacing=1.6)
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(fc=c, label=l) for c, l in
+                        (("cyan", "F2"), ("lime", "F1"), ("yellow", "E"), ("magenta", "Es"))],
+               loc="upper center", ncol=4, fontsize=14, frameon=False, bbox_to_anchor=(.5, .972))
+    fig.tight_layout(rect=(0, .01, 1, .955)); fig.subplots_adjust(hspace=.56)
     fig.savefig(OUT / "onto_cases.png", dpi=145, bbox_inches="tight"); plt.close(fig)
     print("готово: onto_cases.png")
     for r in pick:

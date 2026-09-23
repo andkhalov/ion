@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Circle
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "research/presentation/fig"
 
 # (имя, широта, долгота, роль)
@@ -35,43 +35,61 @@ def dist(p1, p2):
 
 
 def themap():
-    fig, ax = plt.subplots(figsize=(9.5, 8.4))
-    ax.set_facecolor("#eaf2f8")
-    for la in range(50, 76, 5):
-        ax.axhline(la, color="#c8d8e4", lw=.7, zorder=0)
-        ax.text(3.2, la + .25, f"{la}° с.ш.", fontsize=7, color="#8aa")
-    for lo in range(0, 41, 10):
-        ax.axvline(lo, color="#c8d8e4", lw=.7, zorder=0)
-        ax.text(lo + .2, 51.2, f"{lo}°", fontsize=7, color="#8aa")
-    sgo, tro, jr = (PTS[0][1], PTS[0][2]), (PTS[1][1], PTS[1][2]), (PTS[2][1], PTS[2][2])
-    for a, b, col, lab, ok in ((sgo, tro, "#1a7a3a", "рабочая трасса", True),
-                               (jr, tro, "#999", "нет распространения", False)):
-        la, lo = gc(a, b)
-        ax.plot(lo, la, "-" if ok else "--", lw=3 if ok else 2, color=col, zorder=3, alpha=.95)
-        m = len(la) // 2
-        ax.text(lo[m] + (0 if ok else -1.2), la[m] + (1.9 if ok else -1.6), f"{dist(a, b):.0f} км\n{lab}", ha="center",
-                fontsize=9, color=col, fontweight="bold" if ok else "normal",
-                bbox=dict(boxstyle="round,pad=.28", fc="white", ec=col, alpha=.92))
-    for name, la, lo, role in PTS:
-        col = {"rx": "#c0392b", "tx": "#1f4e79", "tx2": "#777"}[role]
-        ax.plot(lo, la, "o", ms=15 if role == "rx" else 11, color=col, zorder=5,
-                mec="white", mew=1.8)
-        ax.text(lo + (2.6 if role == "tx" else 0), la + (1.25 if role != "tx2" else -2.1), name, ha="center",
-                va="bottom" if role != "tx2" else "top", fontsize=10, fontweight="bold", color=col, zorder=6)
-    ax.add_patch(Circle((tro[1], tro[0]), 1.15, fc="none", ec="#c0392b", lw=1.6, ls=":", zorder=4))
-    ax.annotate("здесь ДВА независимых прибора:\nчирп-приёмник (наклонное)\n+ ионозонд DPS-4 TR169 (вертикальное)",
-                xy=(tro[1], tro[0]), xytext=(tro[1] + 7.5, tro[0] + 2.2), fontsize=9, color="#c0392b",
-                ha="left", arrowprops=dict(arrowstyle="->", color="#c0392b", lw=1.4),
-                bbox=dict(boxstyle="round,pad=.4", fc="#fff5f5", ec="#c0392b"))
-    ax.set_xlim(2, 42); ax.set_ylim(50, 76); ax.set_xticks([]); ax.set_yticks([])
-    ax.set_title("Проверка без ручной разметки: два прибора в одном пункте",
-                 fontsize=13, fontweight="bold", pad=12)
-    fig.text(.5, .035,
-             "Наклонный снимок приходит с чирп-приёмника в Тромсё. Вертикальный зонд в том же пункте независимо меряет\n"
-             "foF2, hmF2 и толщину слоя. Пересчитав их секансом на 430 км, получаем, какой ДОЛЖНА быть МПЧ.\n"
-             "Сравнение с тем, что прочитала модель, и есть проверка — ручная разметка не нужна.",
-             ha="center", fontsize=9.5, linespacing=1.7,
-             bbox=dict(boxstyle="round,pad=.5", fc="#f4f4f0", ec="#bbb"))
+    """Схема проверки: две независимые цепочки из одного пункта сходятся в сравнении."""
+    fig, ax = plt.subplots(figsize=(18, 9.5)); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.text(.5, .965, "Проверка без ручной разметки", ha="center", fontsize=24, fontweight="bold")
+    ax.text(.5, .918, "в Тромсё стоят ДВА независимых прибора — этого достаточно",
+            ha="center", fontsize=15, color="#666")
+
+    # ---- геометрия трассы
+    xs = np.linspace(.09, .91, 300)
+    ax.plot(xs, .655 + .016 * np.cos((xs - .5) * 3.4), color="#8B6F47", lw=3, zorder=2)
+    ax.fill_between(xs, .655 + .016 * np.cos((xs - .5) * 3.4), .60, color="#e6dcc8", zorder=1)
+    ax.plot(xs, .845 + .022 * np.cos((xs - .5) * 3.4), color="#4a90d9", lw=2, ls="--", zorder=2)
+    ax.text(.115, .862, "ионосфера", ha="left", fontsize=14, color="#4a90d9", fontweight="bold")
+    tx, rx, ap = (.17, .672), (.83, .672), (.50, .845)
+    for p_, lab, col in ((tx, "Соданкюля\nпередатчик", "#1f4e79"), (rx, "ТРОМСЁ", "#c0392b")):
+        ax.plot(*p_, "^", ms=22, color=col, zorder=5)
+        ax.text(p_[0], p_[1] - .055, lab, ha="center", va="top", fontsize=15,
+                fontweight="bold", color=col)
+    for a, b in ((tx, ap), (ap, rx)):
+        ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="->", color="#c0392b", lw=2.6))
+    ax.plot(*ap, "o", ms=11, color="#c0392b", zorder=5)
+    ax.annotate("", xy=(.83, .838), xytext=rx, arrowprops=dict(arrowstyle="<->", color="#1a7a3a", lw=2.6))
+    ax.text(.5, .705, "наклонная трасса, 389 км", ha="center", fontsize=13.5, color="#c0392b")
+    ax.text(.862, .755, "вертикальное\nзондирование", ha="left", fontsize=13.5, color="#1a7a3a")
+
+    # ---- две цепочки
+    L, R, w, h = .045, .545, .41, .095
+    ax.add_patch(FancyBboxPatch((L, .38), w, h, boxstyle="round,pad=.014", fc="#c0392b", ec="none"))
+    ax.text(L + w / 2, .427, "чирп-приёмник → PNG 1200×900", ha="center", va="center",
+            fontsize=15, color="white", fontweight="bold")
+    ax.add_patch(FancyBboxPatch((R, .38), w, h, boxstyle="round,pad=.014", fc="#1a7a3a", ec="none"))
+    ax.text(R + w / 2, .427, "ионозонд DPS-4 → ARTIST", ha="center", va="center",
+            fontsize=15, color="white", fontweight="bold")
+    ax.annotate("", xy=(L + w / 2, .485), xytext=(.79, .655),
+                arrowprops=dict(arrowstyle="->", color="#c0392b", lw=2.2))
+    ax.annotate("", xy=(R + w / 2, .485), xytext=(.855, .655),
+                arrowprops=dict(arrowstyle="->", color="#1a7a3a", lw=2.2))
+
+    for x0, txt, col in ((L, "НАША МОДЕЛЬ\nчитает картинку", "#c0392b"),
+                         (R, "foF2, hmF2, толщина слоя\n→ НАШ СЕКАНС на 389 км", "#1a7a3a")):
+        ax.add_patch(FancyBboxPatch((x0, .225), w, .115, boxstyle="round,pad=.014",
+                                    fc="white", ec=col, lw=2.4))
+        ax.text(x0 + w / 2, .283, txt, ha="center", va="center", fontsize=15,
+                color=col, fontweight="bold", linespacing=1.5)
+        ax.annotate("", xy=(x0 + w / 2, .345), xytext=(x0 + w / 2, .375),
+                    arrowprops=dict(arrowstyle="->", color=col, lw=2.2))
+        ax.annotate("", xy=(x0 + w / 2, .155), xytext=(x0 + w / 2, .222),
+                    arrowprops=dict(arrowstyle="->", color=col, lw=2.2))
+        ax.text(x0 + w / 2 + .10, .188, "МПЧ, которую видит" if col == "#c0392b" else "МПЧ, которая ДОЛЖНА быть",
+                ha="left", va="center", fontsize=14, color=col)
+
+    ax.add_patch(FancyBboxPatch((.24, .035), .52, .105, boxstyle="round,pad=.014", fc="#1f4e79", ec="none"))
+    ax.text(.5, .088, "С Р А В Н Е Н И Е", ha="center", va="center", fontsize=18,
+            color="white", fontweight="bold")
+    ax.text(.5, .055, "модель не знает ни времени, ни станции, ни показаний зонда",
+            ha="center", va="center", fontsize=13, color="white", alpha=.9)
     fig.savefig(OUT / "map_validation.png", dpi=150, bbox_inches="tight"); plt.close(fig)
 
 
