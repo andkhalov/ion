@@ -30,8 +30,8 @@ def panel(ax, x, pm, title, xlim, color="#222"):
         ax.imshow(m, origin="lower", aspect="auto", cmap=CMAP, vmin=0, vmax=4, alpha=.95,
                   interpolation="nearest", extent=[canon.F_MIN, canon.F_MAX, canon.H_MIN, canon.H_MAX])
     ax.set_xlim(xlim); ax.set_ylim(80, 620)
-    ax.set_title(title, fontsize=15, fontweight="bold", color=color, pad=8)
-    ax.tick_params(labelsize=11)
+    ax.set_title(title, fontsize=18, fontweight="bold", color=color, pad=10)
+    ax.tick_params(labelsize=13)
 
 
 def span(pm, x):
@@ -82,32 +82,20 @@ def main(n=700, weights="runs/E1/lognorm_30ep/weights.pt"):
             break
         if r not in pick:
             pick.append(r)
-    n = len(pick)
-    fig, axes = plt.subplots(n, 3, figsize=(17, 5.4 * n))
-    fig.suptitle("Онтология на инференсе: что она ловит и что делает",
-                 fontsize=23, fontweight="bold", y=.995)
-    for k, r in enumerate(pick):
-        xi = X[r["i"], 0].numpy() if torch.is_tensor(X) else X[r["i"], 0]
-        xl = span(pm[r["i"]], X[r["i"]].numpy() if torch.is_tensor(X) else X[r["i"]])
-        panel(axes[k, 0], xi, None, f"сырьё\n{r['station']}  {r['time'][:10]}", xl)
-        panel(axes[k, 1], xi, pm[r["i"]], f"предсказание\nНАРУШЕНА ФОРМА {', '.join(r['codes'])}", xl, "#a83232")
-        panel(axes[k, 2], xi, r["fixed"],
-              f"после ремонта\n{'снять ' + r['act'][1] if r['act'] else 'не починено'}", xl, "#1a7a3a")
-        axes[k, 0].set_ylabel("действующая высота, км", fontsize=13)
-        for a in axes[k]:
-            a.set_xlabel("частота, МГц", fontsize=13)
-        axes[k, 1].text(.5, -.235, RULE.get(r["codes"][0], r["codes"][0]),
-                        transform=axes[k, 1].transAxes, ha="center", va="top",
-                        fontsize=13.5, color="#a83232", style="italic", linespacing=1.6)
-        axes[k, 2].text(.5, -.235, f"h′F  {r['hF_b']:.0f} → {r['hF_a']:.0f} км   (ARTIST {r['hF_art']:.0f})\n"
-                                   f"foF2 не изменилась: {r['fo_b']:.2f} МГц",
-                        transform=axes[k, 2].transAxes, ha="center", va="top",
-                        fontsize=13.5, color="#1a7a3a", linespacing=1.6)
     from matplotlib.patches import Patch
+    r = pick[0]
+    xi = X[r["i"], 0].numpy() if torch.is_tensor(X) else X[r["i"], 0]
+    xl = span(pm[r["i"]], X[r["i"]].numpy() if torch.is_tensor(X) else X[r["i"]])
+    fig, axes = plt.subplots(1, 3, figsize=(18, 6.4))
+    for ax, (mask, ttl) in zip(axes, ((None, "сырьё"), (pm[r["i"]], "разметка модели"),
+                                      (r["fixed"], "после ремонта по онтологии"))):
+        panel(ax, xi, mask, ttl, xl)
+        ax.set_xlabel("частота, МГц", fontsize=15)
+    axes[0].set_ylabel("действующая высота, км", fontsize=15)
     fig.legend(handles=[Patch(fc=c, label=l) for c, l in
                         (("cyan", "F2"), ("lime", "F1"), ("yellow", "E"), ("magenta", "Es"))],
-               loc="upper center", ncol=4, fontsize=14, frameon=False, bbox_to_anchor=(.5, .972))
-    fig.tight_layout(rect=(0, .01, 1, .955)); fig.subplots_adjust(hspace=.56)
+               loc="upper center", ncol=4, fontsize=16, frameon=False, bbox_to_anchor=(.5, .995))
+    fig.tight_layout(rect=(0, .01, 1, .90))
     fig.savefig(OUT / "onto_cases.png", dpi=145, bbox_inches="tight"); plt.close(fig)
     print("готово: onto_cases.png")
     for r in pick:
