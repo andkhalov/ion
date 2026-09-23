@@ -35,55 +35,77 @@ def dist(p1, p2):
 
 
 def themap():
-    """Оба прибора стоят в Тромсё — значит обе цепочки начинаются в одной точке и не пересекаются."""
-    fig, ax = plt.subplots(figsize=(17, 9.8)); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    ax.text(.5, .975, "Проверка без ручной разметки", ha="center", fontsize=26, fontweight="bold")
+    """Две независимые цепочки от двух приборов в одном пункте; ключ — асимметрия по нейросети."""
+    RED, GREEN, NAVY = "#c0392b", "#1a7a3a", "#1f4e79"
+    fig, ax = plt.subplots(figsize=(16, 11.5)); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.text(.5, .982, "Что с чем сравнивается", ha="center", fontsize=25, fontweight="bold")
 
-    # --- геометрия: трасса слева, вертикальный луч справа, оба сходятся в Тромсё
-    xs = np.linspace(.06, .94, 300)
-    ground = .70 + .012 * np.cos((xs - .5) * 3.2)
-    ax.plot(xs, ground, color="#8B6F47", lw=3.2, zorder=2)
-    ax.fill_between(xs, ground, .655, color="#e6dcc8", zorder=1)
-    ax.plot(xs, .905 + .015 * np.cos((xs - .5) * 3.2), color="#4a90d9", lw=2.2, ls="--", zorder=2)
-    ax.text(.06, .925, "ионосфера", ha="left", fontsize=15, color="#4a90d9", fontweight="bold")
-
-    tx, rx = (.16, .714), (.72, .712)
-    ax.annotate("", xy=(.44, .900), xytext=tx, arrowprops=dict(arrowstyle="->", color="#c0392b", lw=3))
-    ax.annotate("", xy=rx, xytext=(.44, .900), arrowprops=dict(arrowstyle="->", color="#c0392b", lw=3))
-    ax.annotate("", xy=(.80, .898), xytext=(.80, .716), arrowprops=dict(arrowstyle="<->", color="#1a7a3a", lw=3))
-    for p_, lab, col, ms in ((tx, "Соданкюля", "#1f4e79", 20), (rx, "ТРОМСЁ", "#c0392b", 26)):
+    # --- геометрия: трасса и вертикальный луч сходятся в Тромсё
+    xs = np.linspace(.07, .93, 200)
+    gr = .845 + .006 * np.cos((xs - .5) * 3.2)
+    ax.plot(xs, gr, color="#8B6F47", lw=3, zorder=2)
+    ax.plot(xs, .955 + .008 * np.cos((xs - .5) * 3.2), color="#4a90d9", lw=2, ls="--", zorder=2)
+    ax.text(.075, .932, "ионосфера", ha="left", fontsize=13, color="#4a90d9", fontweight="bold")
+    tx, rx = (.17, .857), (.70, .855)
+    ax.annotate("", xy=(.435, .952), xytext=tx, arrowprops=dict(arrowstyle="->", color=RED, lw=2.6))
+    ax.annotate("", xy=rx, xytext=(.435, .952), arrowprops=dict(arrowstyle="->", color=RED, lw=2.6))
+    ax.annotate("", xy=(.80, .950), xytext=(.80, .859), arrowprops=dict(arrowstyle="<->", color=GREEN, lw=2.6))
+    for p_, lab, col, ms in ((tx, "Соданкюля", NAVY, 15), (rx, "ТРОМСЁ", RED, 20)):
         ax.plot(*p_, "^", ms=ms, color=col, zorder=5)
-        ax.text(p_[0], p_[1] - .048, lab, ha="center", va="top", fontsize=17, fontweight="bold", color=col)
-    ax.text(.44, .793, "наклонная трасса, 389 км", ha="center", fontsize=15, color="#c0392b")
-    ax.text(.845, .805, "вертикальное\nзондирование", ha="left", fontsize=15, color="#1a7a3a")
+        ax.text(p_[0], p_[1] - .028, lab, ha="center", va="top", fontsize=14, fontweight="bold", color=col)
+    ax.text(.435, .905, "наклонная трасса 389 км", ha="center", fontsize=13, color=RED)
+    ax.text(.828, .905, "вертикальный\nлуч", ha="left", fontsize=13, color=GREEN)
 
-    # --- две цепочки, обе начинаются в Тромсё
-    L, R, w = .045, .535, .42
-    ax.annotate("", xy=(L + w / 2, .60), xytext=(.70, .694),
-                arrowprops=dict(arrowstyle="->", color="#c0392b", lw=3,
-                                connectionstyle="angle,angleA=0,angleB=90,rad=20"))
-    ax.annotate("", xy=(R + w / 2, .60), xytext=(.78, .694),
-                arrowprops=dict(arrowstyle="->", color="#1a7a3a", lw=3,
-                                connectionstyle="angle,angleA=0,angleB=90,rad=20"))
-    rows = [(.495, "чирп-приёмник\nкартинка", "ионозонд DPS-4\nвертикальная ионограмма"),
-            (.325, "НАША МОДЕЛЬ", "ARTIST → секанс на 389 км")]
-    for y, tl, tr in rows:
-        for x0, t, col in ((L, tl, "#c0392b"), (R, tr, "#1a7a3a")):
-            filled = y > .4
-            ax.add_patch(FancyBboxPatch((x0, y), w, .105, boxstyle="round,pad=.016",
-                                        fc=col if filled else "white", ec=col, lw=0 if filled else 3))
-            ax.text(x0 + w / 2, y + .0525, t, ha="center", va="center", fontsize=17,
-                    color="white" if filled else col, fontweight="bold", linespacing=1.5)
-    for x0, col in ((L, "#c0392b"), (R, "#1a7a3a")):
-        ax.annotate("", xy=(x0 + w / 2, .435), xytext=(x0 + w / 2, .490),
-                    arrowprops=dict(arrowstyle="->", color=col, lw=3))
-        ax.annotate("", xy=(x0 + w / 2, .215), xytext=(x0 + w / 2, .320),
-                    arrowprops=dict(arrowstyle="->", color=col, lw=3))
-    ax.text(L + w / 2 - .015, .265, "МПЧ", ha="right", fontsize=16, color="#c0392b", fontweight="bold")
-    ax.text(R + w / 2 + .015, .265, "МПЧ", ha="left", fontsize=16, color="#1a7a3a", fontweight="bold")
+    ax.plot([.5, .5], [.085, .80], color="#bbb", lw=1.6, ls=(0, (6, 5)))
 
-    ax.add_patch(FancyBboxPatch((.25, .095), .50, .115, boxstyle="round,pad=.016", fc="#1f4e79", ec="none"))
-    ax.text(.5, .152, "С Р А В Н Е Н И Е", ha="center", va="center", fontsize=22,
+    L, R, w = .035, .525, .44
+    ax.add_patch(FancyBboxPatch((L, .715), w, .055, boxstyle="round,pad=.01", fc=RED, ec="none"))
+    ax.text(L + w / 2, .7425, "чирп-зонд на трассе", ha="center", va="center",
+            fontsize=16, color="white", fontweight="bold")
+    ax.add_patch(FancyBboxPatch((R, .715), w, .055, boxstyle="round,pad=.01", fc=GREEN, ec="none"))
+    ax.text(R + w / 2, .7425, "импульсный ионозонд DPS-4", ha="center", va="center",
+            fontsize=16, color="white", fontweight="bold")
+    ax.annotate("", xy=(L + w / 2, .775), xytext=(.68, .845),
+                arrowprops=dict(arrowstyle="->", color=RED, lw=2.4,
+                                connectionstyle="angle,angleA=0,angleB=90,rad=14"))
+    ax.annotate("", xy=(R + w / 2, .775), xytext=(.79, .845),
+                arrowprops=dict(arrowstyle="->", color=GREEN, lw=2.4,
+                                connectionstyle="angle,angleA=0,angleB=90,rad=14"))
+
+    steps = [(.585, "изображение с общедоступной\nстраницы", "вертикальная ионограмма"),
+             (.455, "обратная растеризация\nв решётку 128 × 128", "ARTIST:  foF2,  hmF2,  yF2"),
+             (.325, "НАША МОДЕЛЬ\nразметка → измеритель", "закон секанса на 389 км")]
+    for k, (y, tl, tr) in enumerate(steps):
+        for x0, t, col in ((L, tl, RED), (R, tr, GREEN)):
+            hl = (k == 2)
+            ax.add_patch(FancyBboxPatch((x0, y), w, .095, boxstyle="round,pad=.012",
+                                        fc="#fff0ee" if (hl and col == RED) else "white",
+                                        ec=col, lw=3.4 if hl else 2))
+            ax.text(x0 + w / 2, y + .0475, t, ha="center", va="center", fontsize=15.5,
+                    color=col, fontweight="bold" if hl else "normal", linespacing=1.5)
+        if k < 2:
+            for x0, col in ((L, RED), (R, GREEN)):
+                ax.annotate("", xy=(x0 + w / 2, y - .035), xytext=(x0 + w / 2, y),
+                            arrowprops=dict(arrowstyle="->", color=col, lw=2.4))
+    for x0, col in ((L, RED), (R, GREEN)):
+        ax.annotate("", xy=(x0 + w / 2, .680), xytext=(x0 + w / 2, .715),
+                    arrowprops=dict(arrowstyle="->", color=col, lw=2.4))
+        ax.annotate("", xy=(x0 + w / 2, .292), xytext=(x0 + w / 2, .322),
+                    arrowprops=dict(arrowstyle="->", color=col, lw=2.6))
+        ax.annotate("", xy=(x0 + w / 2, .213), xytext=(x0 + w / 2, .248),
+                    arrowprops=dict(arrowstyle="->", color=col, lw=2.6))
+    ax.text(L + w / 2, .268, "МПЧ измеренная", ha="center", va="center", fontsize=16,
+            color=RED, fontweight="bold")
+    ax.text(R + w / 2, .268, "МПЧ ожидаемая", ha="center", va="center", fontsize=16,
+            color=GREEN, fontweight="bold")
+
+    ax.text(L + w / 2, .155, "нейронная сеть\nучаствует только здесь", ha="center", va="center",
+            fontsize=14, color=RED, style="italic")
+    ax.text(R + w / 2, .155, "нейронная сеть\nне участвует", ha="center", va="center",
+            fontsize=14, color=GREEN, style="italic")
+
+    ax.add_patch(FancyBboxPatch((.27, .015), .46, .085, boxstyle="round,pad=.012", fc=NAVY, ec="none"))
+    ax.text(.5, .0575, "С Р А В Н Е Н И Е", ha="center", va="center", fontsize=20,
             color="white", fontweight="bold")
     fig.savefig(OUT / "map_validation.png", dpi=150, bbox_inches="tight"); plt.close(fig)
 
