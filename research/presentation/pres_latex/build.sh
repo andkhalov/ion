@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Сборка PDF. Требуется XeLaTeX (кириллица) и шрифты DejaVu.
+# Сборка PDF. Работает и pdfLaTeX (движок Overleaf по умолчанию), и XeLaTeX.
 cd "$(dirname "$0")" || exit 1
-xelatex -interaction=nonstopmode presentation.tex > /dev/null 2>&1
-xelatex -interaction=nonstopmode presentation.tex > /dev/null 2>&1   # второй проход — оглавление
+TEX=${1:-pdflatex}
+$TEX -interaction=nonstopmode presentation.tex > /dev/null 2>&1
+$TEX -interaction=nonstopmode presentation.tex > /dev/null 2>&1   # второй проход — оглавление
 rm -f *.aux *.log *.out *.toc
-[ -f presentation.pdf ] && echo "готово: presentation.pdf ($(stat -c%s presentation.pdf) байт)" || echo "сборка не удалась"
+[ -f presentation.pdf ] && echo "готово: presentation.pdf ($(stat -c%s presentation.pdf) байт)" \
+                        || echo "сборка не удалась"

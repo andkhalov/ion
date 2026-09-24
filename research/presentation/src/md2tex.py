@@ -142,8 +142,20 @@ def convert(md: str, fmap: dict) -> str:
     return "\n".join(out)
 
 
-PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
-\usepackage{fontspec}
+PREAMBLE = r"""% Собирается и pdfLaTeX (по умолчанию в Overleaf), и XeLaTeX/LuaLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A]{fontenc}      % кириллица без внешних шрифтов — работает везде
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{DejaVu Serif}{%
+    \setmainfont{DejaVu Serif}[Scale=0.92,
+      BoldFont       = DejaVu Serif Bold,
+      ItalicFont     = DejaVu Serif,      ItalicFeatures     = {FakeSlant=0.2},
+      BoldItalicFont = DejaVu Serif Bold, BoldItalicFeatures = {FakeSlant=0.2}]}{}
+\fi
 \usepackage[russian]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -151,17 +163,23 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
 \usepackage{caption}
 \usepackage[hidelinks]{hyperref}
-% DejaVu — единственная гарнитура с кириллицей в системе; курсива нет, берём наклон
-\setmainfont{DejaVu Serif}[
-  BoldFont           = DejaVu Serif Bold,
-  ItalicFont         = DejaVu Serif,      ItalicFeatures     = {FakeSlant=0.2},
-  BoldItalicFont     = DejaVu Serif Bold, BoldItalicFeatures = {FakeSlant=0.2},
-  Scale              = 0.92]
-\setsansfont{DejaVu Sans}[
-  BoldFont   = DejaVu Sans Bold,
-  ItalicFont = DejaVu Sans, ItalicFeatures = {FakeSlant=0.2},
-  Scale      = 0.92]
-\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+
+% символы, встречающиеся в тексте вне математики
+\ifPDFTeX
+  \DeclareUnicodeCharacter{2192}{$\rightarrow$}
+  \DeclareUnicodeCharacter{0394}{$\Delta$}
+  \DeclareUnicodeCharacter{2032}{$'$}
+  \DeclareUnicodeCharacter{2212}{$-$}
+  \DeclareUnicodeCharacter{00D7}{$\times$}
+  \DeclareUnicodeCharacter{2264}{$\leqslant$}
+  \DeclareUnicodeCharacter{2265}{$\geqslant$}
+  \DeclareUnicodeCharacter{2248}{$\approx$}
+  \DeclareUnicodeCharacter{00B1}{$\pm$}
+  \DeclareUnicodeCharacter{00B0}{\textdegree}
+  \DeclareUnicodeCharacter{2026}{\dots}
+  \DeclareUnicodeCharacter{00A7}{\S}
+\fi
+
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \captionsetup[figure]{labelformat=empty}

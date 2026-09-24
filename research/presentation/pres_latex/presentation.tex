@@ -1,5 +1,17 @@
+% Собирается и pdfLaTeX (по умолчанию в Overleaf), и XeLaTeX/LuaLaTeX.
 \documentclass[11pt,a4paper]{article}
-\usepackage{fontspec}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A]{fontenc}      % кириллица без внешних шрифтов — работает везде
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{DejaVu Serif}{%
+    \setmainfont{DejaVu Serif}[Scale=0.92,
+      BoldFont       = DejaVu Serif Bold,
+      ItalicFont     = DejaVu Serif,      ItalicFeatures     = {FakeSlant=0.2},
+      BoldItalicFont = DejaVu Serif Bold, BoldItalicFeatures = {FakeSlant=0.2}]}{}
+\fi
 \usepackage[russian]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -7,17 +19,23 @@
 \usepackage[margin=2cm]{geometry}
 \usepackage{caption}
 \usepackage[hidelinks]{hyperref}
-% DejaVu — единственная гарнитура с кириллицей в системе; курсива нет, берём наклон
-\setmainfont{DejaVu Serif}[
-  BoldFont           = DejaVu Serif Bold,
-  ItalicFont         = DejaVu Serif,      ItalicFeatures     = {FakeSlant=0.2},
-  BoldItalicFont     = DejaVu Serif Bold, BoldItalicFeatures = {FakeSlant=0.2},
-  Scale              = 0.92]
-\setsansfont{DejaVu Sans}[
-  BoldFont   = DejaVu Sans Bold,
-  ItalicFont = DejaVu Sans, ItalicFeatures = {FakeSlant=0.2},
-  Scale      = 0.92]
-\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+
+% символы, встречающиеся в тексте вне математики
+\ifPDFTeX
+  \DeclareUnicodeCharacter{2192}{$\rightarrow$}
+  \DeclareUnicodeCharacter{0394}{$\Delta$}
+  \DeclareUnicodeCharacter{2032}{$'$}
+  \DeclareUnicodeCharacter{2212}{$-$}
+  \DeclareUnicodeCharacter{00D7}{$\times$}
+  \DeclareUnicodeCharacter{2264}{$\leqslant$}
+  \DeclareUnicodeCharacter{2265}{$\geqslant$}
+  \DeclareUnicodeCharacter{2248}{$\approx$}
+  \DeclareUnicodeCharacter{00B1}{$\pm$}
+  \DeclareUnicodeCharacter{00B0}{\textdegree}
+  \DeclareUnicodeCharacter{2026}{\dots}
+  \DeclareUnicodeCharacter{00A7}{\S}
+\fi
+
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \captionsetup[figure]{labelformat=empty}
@@ -256,8 +274,11 @@ v = \frac{a - b + m}{\tau}
 
 \[
 \text{кусочно-линейная:}\quad \mathrm{pen}(v) = \max(0,\,v)
-\qquad\qquad
-\text{логарифмически нормированная:}\quad \mathrm{pen}(v) = \frac{1}{\beta}\log\bigl(1 + e^{\beta v}\bigr),\ \ \beta = 2
+\]
+
+\[
+\text{логарифмически нормированная:}\quad
+\mathrm{pen}(v) = \tfrac{1}{\beta}\log\bigl(1 + e^{\beta v}\bigr),\qquad \beta = 2
 \]
 
 Первая принадлежит семейству Лукасевича: она обращается в нуль при выполненном правиле и возрастает линейно при нарушенном. Вторая — её сглаженный аналог, отвечающий произведению t-норм; вблизи границы она сохраняет ненулевую производную, что делает обучение устойчивее. Оба варианта обучены отдельно; логарифмически нормированный оказался лучше при переносе.
@@ -268,9 +289,9 @@ v = \frac{a - b + m}{\tau}
 
 
 \[
-\pi = \mathrm{clamp}\!\left(\frac{\sum_h q}{3},\,0,\,1\right)\!, \qquad
+\pi = \mathrm{clamp}\!\left(\frac{\sum_h q}{3},\,0,\,1\right), \qquad
 \bar h = \frac{\sum_h q\,h}{\sum_h q}, \qquad
-\bar f = \frac{1}{\beta_f}\log\sum_f e^{\,\log \pi + \beta_f f},\ \ \beta_f = 12
+\bar f = \frac{1}{\beta_f}\log\sum_f e^{\,\log \pi + \beta_f f}
 \]
 
 то есть мягкое присутствие слоя, мягкая высота следа и мягкий максимум частоты — непрерывные аналоги величин, вычисляемых детерминированным измерителем по готовой разметке.
