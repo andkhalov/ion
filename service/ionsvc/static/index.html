@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ионограммы — SciLib</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--muted:#5f6b7a;--line:#e2e6ec;--accent:#1f4e9c;--ok:#1d7a35;--warn:#b36b00;--bad:#a61b1b;--zone:#eef3fb;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1f24;--ink:#e7eaee;--muted:#9aa5b1;--line:#2c333b;--accent:#7aa7ff;--ok:#5cc27a;--warn:#e0a040;--bad:#ff6b6b;--zone:#18202b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:22px 24px 8px;max-width:1280px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--muted)}
+main{max-width:1280px;margin:0 auto;padding:8px 24px 40px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.chip{font-size:12.5px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted)}
+.chip b{color:var(--ink);font-weight:600}.chip.ok b{color:var(--ok)}.chip.bad b{color:var(--bad)}
+#zone{margin:16px 0;border:2px dashed #9fb3d6;border-radius:14px;background:var(--zone);padding:34px 20px;text-align:center;cursor:pointer;transition:.15s}
+#zone.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--zone))}
+#zone h2{margin:0 0 6px;font-size:19px}#zone p{margin:4px 0;color:var(--muted)}
+.formats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px auto 0;max-width:960px;text-align:left}
+.fmt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}.fmt b{display:block;margin-bottom:2px}
+#status{min-height:24px;color:var(--muted);margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0}
+.card h3{margin:0;font-size:17px}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.verdict{display:inline-block;margin:10px 0 4px;padding:5px 11px;border-radius:8px;font-weight:600;font-size:14px}
+.v-ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.v-warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}.v-bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;margin-top:10px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}td.num{font-family:var(--mono)}td.model{font-weight:700}td.d{color:var(--muted);font-size:12.5px}
+.muf{overflow-x:auto;margin-top:10px}.muf td,.muf th{text-align:center;font-family:var(--mono)}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--accent)}details ul{margin:6px 0;padding-left:18px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btn{font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.skipped{border-left:4px solid var(--warn)}.skipped li{margin:3px 0}
+#recent table td,#recent table th{font-size:13px}#recent tr{cursor:pointer}#recent tr:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+footer{color:var(--muted);font-size:12.5px;max-width:1280px;margin:0 auto;padding:0 24px 30px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}#lightbox img{max-width:97vw;max-height:95vh;background:#fff;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ионограммы вертикального зондирования</h1>
+  <p>Разметка следов слоёв и характеристики ионосферы по сырой ионограмме или её картинке. Каждую разметку проверяет онтология интерпретации ионограмм.</p>
+  <div class="chips" id="chips"><span class="chip">подключение…</span></div>
+</header>
+<main>
+  <div id="zone" tabindex="0" role="button" aria-label="Выбрать файлы ионограмм">
+    <h2>Перетащите файлы ионограммы сюда</h2>
+    <p>или нажмите, чтобы выбрать. Можно сразу несколько сеансов и zip-архив.</p>
+    <div class="formats">
+      <div class="fmt"><b>Digisonde (DPS-4, DPS-4D)</b>RSF, SBF; вместе с SAO того же сеанса — сравнение с ARTIST</div>
+      <div class="fmt"><b>«Парус-А»</b>&lt;id&gt;.bin + паспорт &lt;id&gt;.csv; с &lt;id&gt;_sc.csv — сравнение с автоскейлингом «Паруса»</div>
+      <div class="fmt"><b>Картинки</b>ИПГ (ipg.geospace.ru), Ion2Png (NOAA), портал GIRO DIDBase: PNG, JPEG, GIF</div>
+    </div>
+    <input type="file" id="pick" multiple hidden accept=".rsf,.sbf,.sao,.bin,.csv,.png,.jpg,.jpeg,.gif,.zip,.mmm,.16c">
+  </div>
+  <div id="status"></div>
+  <div id="out"></div>
+  <section class="card" id="recent" hidden><h3>Последние анализы</h3><table><thead><tr><th>Станция</th><th>Время, UT</th><th>Источник</th><th>foF2, МГц</th><th>Нарушений</th></tr></thead><tbody></tbody></table></section>
+</main>
+<footer id="foot"></footer>
+<div id="lightbox"><img alt=""></div>
+<script>
+const $=s=>document.querySelector(s), zone=$("#zone"), pick=$("#pick"), out=$("#out"), status=$("#status");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtTime=t=>t?t.replace("T"," ").slice(0,16):"—";
+function verdictOf(o){
+  if(!o) return ["v-bad","онтология недоступна"];
+  if(o.hygiene_ok===false) return ["v-bad","сцена не прошла гигиену онтологии"];
+  if(!o.violations.length) return ["v-ok","онтология: разметка согласована"];
+  const codes=[...new Set(o.violations.map(m=>m.split(":")[0]))].join(", ");
+  const rep=o.repair&&o.repair.applied;
+  return rep?["v-warn",`онтология: нарушения ${codes} → исправлено (${rep})`]:["v-bad",`онтология: нарушения ${codes}, исправить не удалось`];
+}
+function card(r){
+  const [vc,vt]=verdictOf(r.ontology), hasRef=!!r.reference;
+  const rows=r.table.map(t=>`<tr><td>${esc(t.label)}${t.unit?", "+t.unit:""}</td><td class="num model">${t.model}</td>${hasRef?`<td class="num">${t.ref}</td><td class="num d">${t.delta}</td>`:""}</tr>`).join("");
+  const muf=Object.entries(r.muf||{});
+  const o=r.ontology||{};
+  const msgs=[...(o.violations||[]).map(m=>"✗ "+m),...(o.warnings||[]).map(m=>"⚠ "+m)];
+  const tried=(o.repair&&o.repair.tried||[]).map(([t,c])=>`${t}: ${c.length?c.join(", "):"нарушений нет"}`);
+  const title=[r.station_name?`${r.station_name} (${r.station})`:r.station, r.time?fmtTime(r.time)+" UT":null].filter(Boolean).join(" · ")||r.files.join(", ");
+  return `<section class="card"><h3>${esc(title)}</h3><div class="sub">${esc(r.source)} · ${esc(r.files.join(" + "))}</div>
+  <div class="verdict ${vc}">${esc(vt)}</div>
+  <div class="grid"><div class="fig"><img src="api/result/${r.id}.png" alt="Ионограмма с разметкой" loading="lazy"></div>
+  <div><table><thead><tr><th>Характеристика</th><th>сеть</th>${hasRef?`<th>${esc(r.reference.split(" ")[0])}</th><th>Δ</th>`:""}</tr></thead><tbody>${rows}</tbody></table>
+  <div class="muf"><table><tr><th>D, км</th>${muf.map(([d])=>`<th>${d}</th>`).join("")}</tr><tr><td>МПЧ, МГц</td>${muf.map(([,v])=>`<td>${v==null?"—":v.toFixed(2)}</td>`).join("")}</tr></table></div>
+  <details><summary>Подробности: онтология, допущения, время</summary><ul>
+    ${msgs.map(m=>`<li>${esc(m)}</li>`).join("")||"<li>нарушений и предупреждений нет</li>"}
+    ${tried.length?`<li>исправления: ${esc(tried.join("; "))}</li>`:""}
+    <li>гирочастота ${r.gyro_MHz?.toFixed(3)} МГц — ${esc(r.gyro_source)}</li>
+    ${(r.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")}
+    ${o.scene_graph?`<li>сцена в GraphDB: <code>${esc(o.scene_graph)}</code></li>`:""}
+    <li>время, мс: ${esc(Object.entries(r.timing_ms||{}).map(([k,v])=>k+" "+v).join(", "))}</li>
+  </ul></details>
+  <div class="btns"><a class="btn" href="api/result/${r.id}.png" download>Рисунок PNG</a><a class="btn" href="api/result/${r.id}" target="_blank">Данные JSON</a></div>
+  </div></div></section>`;
+}
+function bindImgs(){document.querySelectorAll(".fig img").forEach(i=>i.onclick=()=>{$("#lightbox img").src=i.src;$("#lightbox").style.display="flex"})}
+$("#lightbox").onclick=()=>$("#lightbox").style.display="none";
+async function send(files){
+  if(!files.length) return;
+  const fd=new FormData(); for(const f of files) fd.append("files",f,f.name);
+  status.innerHTML=`<span class="spin"></span>Обработка ${files.length} файл(ов)…`;
+  try{
+    const csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1];
+    const r=await fetch("api/analyze",{method:"POST",body:fd,headers:csrf?{"X-CSRFToken":decodeURIComponent(csrf)}:{}});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.detail||r.statusText);
+    let html=j.results.map(card).join("");
+    if(j.skipped.length) html+=`<section class="card skipped"><h3>Не обработано</h3><ul>${j.skipped.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section>`;
+    out.innerHTML=html+out.innerHTML; bindImgs();
+    status.textContent=`Готово: ${j.results.length} сеанс(ов)${j.skipped.length?`, пропущено ${j.skipped.length}`:""}.`;
+    loadRecent();
+  }catch(e){status.innerHTML=`<span style="color:var(--bad)">Ошибка: ${esc(e.message)}</span>`}
+}
+zone.onclick=()=>pick.click(); zone.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")pick.click()};
+pick.onchange=()=>{send([...pick.files]);pick.value=""};
+["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();zone.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"||e.target===zone)zone.classList.remove("drag")}));
+document.addEventListener("drop",e=>{zone.classList.remove("drag");send([...e.dataTransfer.files])});
+async function loadRecent(){
+  try{const j=await (await fetch("api/recent")).json(); const tb=$("#recent tbody");
+    tb.innerHTML=j.map(r=>`<tr data-id="${r.id}"><td>${esc(r.station_name?r.station_name+" ("+r.station+")":r.station||"—")}</td><td>${fmtTime(r.time)}</td><td>${esc(r.source)}</td><td>${r.foF2==null?"—":r.foF2.toFixed(2)}</td><td>${r.violations}</td></tr>`).join("");
+    $("#recent").hidden=!j.length;
+    tb.querySelectorAll("tr").forEach(tr=>tr.onclick=async()=>{const r=await (await fetch("api/result/"+tr.dataset.id)).json();out.innerHTML=card(r)+out.innerHTML;bindImgs();window.scrollTo({top:out.offsetTop-10,behavior:"smooth"})});
+  }catch(e){}
+}
+async function health(){
+  try{const h=await (await fetch("api/health")).json(); const st=h.ontology.selftest;
+    $("#chips").innerHTML=`<span class="chip">модель <b>${esc(h.model||"—")}</b></span><span class="chip">устройство <b>${esc(h.device||"—")}</b></span>`+
+      `<span class="chip">онтология <b>${esc(h.ontology.version||"—")}</b></span>`+
+      (st?`<span class="chip ${st.passed===st.total&&!st.sameas_leaks?"ok":"bad"}">самопроверка онтологии <b>${st.passed}/${st.total}</b></span>`:`<span class="chip">самопроверка онтологии <b>идёт…</b></span>`);
+    $("#foot").textContent=`Граф онтологии и сцен: GraphDB, ${h.ontology.repository}. Сеть — U-Net из статьи (ПРИА, вариант с логарифмическим штрафом). Эталон для сравнения — ARTIST (SAO) или автоскейлинг «Паруса»; это эталонная разметка, а не истина.`;
+    if(!st) setTimeout(health,4000);
+  }catch(e){$("#chips").innerHTML=`<span class="chip bad">сервис недоступен</span>`;setTimeout(health,5000)}
+}
+health(); loadRecent();
+</script>
+</body>
+</html>

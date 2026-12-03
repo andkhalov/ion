@@ -11,6 +11,7 @@ links:
   - research/08-theses.md
   - pyonto/README.md
   - lit/MISSING.md
+  - service/README.md
 ---
 # Нейросимвольная интерпретация ионограмм (ВЗ → НЗ)
 
@@ -27,6 +28,7 @@ links:
 | [`pynasonde_git/`](pynasonde_git/) | сторонняя читалка pynasonde (копия GitHub main с нашими патчами SBF/частот/EOI/MPA) — используется только для сверки |
 | [`pyonto/`](pyonto/README.md) | онтология (OWL 2 RL + SHACL), замкнутая директория: вход `iono-all.ttl`, формы `iono-shapes*.ttl`, эталоны `ground-*.ttl`. Включает переработанные материалы А. О. Щирого; переиспользует классы BFO 2020/IAO (явные декларации в ядре). Проверка: `python -m pyon.validate` |
 | [`research/`](research/README.md) | документы двух волн исследования; актуальные: Э1 форматы+курс+постановка, Э2 методика синтеза НЗ и релаксации, Э3 план эксперимента с метриками, **Э4 сводный отчёт эксперимента** ([07-experiment-report.md](research/07-experiment-report.md)), **Э5 выжимка для тезисов** ([08-theses.md](research/08-theses.md)) |
+| [`service/`](service/README.md) | **сервис ионограмм** (прототип, 2026-12): перетаскивание RSF/SBF/SAO, «Парус-А», картинок ИПГ/Ion2Png/GIRO → разметка сети статьи, характеристики, рисунок «как у дигизонда»; онтология — в GraphDB `scilib_ion`; анализ данных хранилища `ionogram` и бенчмарки — `service/docs/` |
 | [`lit/`](lit/MISSING.md) | литература (PDF); соответствие «цитата → файл» и недостающее — `lit/MISSING.md` |
 | [`figures/`](figures/) | все графические артефакты (обзорные картинки форматов, сравнения с ARTIST, образцы реальных НЗ Тромсё) |
 | [`data/`](data/) | данные: образцы Щирого (`RSF-…`, `SBF-…`), корпус NOAA (`corpus/`, ~40 тыс. файлов, 15 ГБ), кэши (`corpus_cache/` 29 166 пар ВЗ; `oblique_cache/` 27 тыс. НЗ-масок) |

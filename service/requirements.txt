@@ -1,0 +1,20 @@
+# Окружение модуля service/ (отдельное от .venv эксперимента; версии научного стека — как в ../.venv,
+# чтобы числа сервиса совпадали с числами статьи). Ставить: PIP_CACHE_DIR=../local/pip-cache
+torch==2.14.0
+numpy==1.26.4
+pandas==2.3.2
+scipy==1.14.1
+matplotlib==3.9.2
+pillow==11.3.0
+rdflib==7.6.0
+owlrl==7.6.2
+pyshacl==0.40.1
+requests==2.32.3
+# веб-сервис (как в сервисах SciLib)
+fastapi==0.115.12
+uvicorn==0.34.3
+python-multipart==0.0.20
+# анализ данных: опись хранилища ionogram (S3, только чтение)
+boto3==1.44.18
+# тесты (tests/)
+pytest==8.4.2
