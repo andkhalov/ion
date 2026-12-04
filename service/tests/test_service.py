@@ -95,3 +95,15 @@ def test_parus_variants_synthetic():
     ion = parus.parse_bin(data)
     assert ion.consumed == len(data) and list(ion.freqs_khz) == [1000, 1020, 1040]
     assert [(p, f) for p, f, _, _ in ion.echoes] == [(0, 1000), (1, 1040)]
+
+
+def test_model_routing(monkeypatch):
+    """Маршрут по источнику: указанный источник — своя сеть (общий контур GraphDB), остальные — модель статьи."""
+    from ionsvc.service import Service
+    monkeypatch.setattr(config, "MODELS", {"e7": (config.WEIGHTS, "проверка маршрута")})
+    monkeypatch.setattr(config, "ROUTE", {"КАРТИНКА-DIAS": "e7", "ПАРУС": "нет-такой"})
+    svc = Service()
+    key, eng = svc.engine_for("КАРТИНКА-DIAS")
+    assert key == "e7" and eng is not svc.engine and eng.checker is svc.engine.checker
+    assert svc.engine_for("RSF") == ("paper", svc.engine)
+    assert svc.engine_for("ПАРУС") == ("paper", svc.engine)          # ключ без модели — модель статьи

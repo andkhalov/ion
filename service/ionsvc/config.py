@@ -18,6 +18,12 @@ WEIGHTS = Path(os.environ.get("ION_WEIGHTS", ION / "local/runs_archive/round1/E1
 MODEL_LABEL = os.environ.get("ION_MODEL_LABEL", "U-Net статьи ПРИА: логарифмический штраф, первый прогон")
 DEVICE = os.environ.get("ION_DEVICE", "cuda")
 
+# Модели по источнику входа (этап E7, research/09-finetune.md, итоги — research/10-finetune-report.md): ключ →
+# (веса, подпись); маршрут — Sounding.source (RSF, SBF, ПАРУС, КАРТИНКА-ИПГ, КАРТИНКА-LOWELL, КАРТИНКА-DIAS) → ключ.
+# Источник без маршрута и пустые таблицы — модель статьи (WEIGHTS).
+MODELS: dict[str, tuple[Path, str]] = {}
+ROUTE: dict[str, str] = {}
+
 # Онтология: файлы pyonto (источник для загрузки) и репозиторий GraphDB (источник истины в работе).
 PYONTO = ION / "pyonto"
 GRAPHDB = os.environ.get("ION_GRAPHDB", "http://localhost:7200")

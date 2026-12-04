@@ -133,6 +133,8 @@ def health():
             "model": config.MODEL_LABEL if eng else None, "weights": eng.weights if eng else None,
             "epoch": eng.epoch if eng else None,
             "device": str(eng.dev) if eng else None,
+            "models": {k: {"label": s.labels[k], "weights": e.weights, "epoch": e.epoch} for k, e in s.engines.items()} if s else None,
+            "routes": config.ROUTE,
             "ontology": {"repository": f"{config.GRAPHDB}/repositories/{config.REPO}",
                          "version": eng.checker.version if eng and eng.checker else None,
                          "selftest": state["selftest"]}}

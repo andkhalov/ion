@@ -49,7 +49,7 @@ class Sounding:
 
 
 class Engine:
-    def __init__(self, weights=config.WEIGHTS, device: str = config.DEVICE, ontology: bool = True):
+    def __init__(self, weights=config.WEIGHTS, device: str = config.DEVICE, ontology: bool = True, checker=None):
         self.dev = torch.device(device if (device != "cuda" or torch.cuda.is_available()) else "cpu")
         ck = torch.load(weights, map_location=self.dev, weights_only=True)
         c = ck["cfg"]
@@ -60,8 +60,8 @@ class Engine:
                         profile=c.get("profile", False)).to(self.dev)
         self.net.load_state_dict(ck["state_dict"])
         self.net.eval()
-        self.checker = None
-        if ontology:
+        self.checker = checker                                  # общий контур для нескольких сетей сервиса
+        if ontology and checker is None:
             from ionsvc.onto import Checker
             self.checker = Checker()
 

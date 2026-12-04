@@ -40,7 +40,7 @@ def record(rid: str, s: Sounding, res: dict, ms: dict) -> dict:
         "id": rid, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "files": s.files, "source": s.source, "station": s.station, "station_name": s.station_name,
         "time": s.time, "lat": s.lat, "lon": s.lon, "gyro_MHz": s.gyro, "gyro_source": s.gyro_src,
-        "reference": s.reference_name, "notes": s.notes,
+        "reference": s.reference_name, "notes": s.notes, "model": res.get("model_name"), "model_key": res.get("model_key"),
         "table": render.table_rows(chars, s.reference),
         "muf": {str(d): chars.get(f"MUF{d}") for d in render.scaler.MUF_DISTANCES},
         "characteristics": {k: v for k, v in chars.items()},
@@ -55,8 +55,15 @@ def record(rid: str, s: Sounding, res: dict, ms: dict) -> dict:
 
 class Service:
     def __init__(self):
-        self.engine = Engine()
+        self.engine = Engine()                                  # модель статьи — по умолчанию
+        self.engines, self.labels = {"paper": self.engine}, {"paper": config.MODEL_LABEL}
+        for key, (weights, label) in config.MODELS.items():    # модели E7 по источнику входа (config.ROUTE)
+            self.engines[key], self.labels[key] = Engine(weights, checker=self.engine.checker), label
         RESULTS.mkdir(parents=True, exist_ok=True)
+
+    def engine_for(self, source: str) -> tuple[str, Engine]:
+        key = config.ROUTE.get(source, "paper")
+        return (key, self.engines[key]) if key in self.engines else ("paper", self.engine)
 
     def analyze(self, files: list[tuple[str, bytes]]) -> dict:
         t0 = time.perf_counter()
@@ -66,8 +73,9 @@ class Service:
         for s in sounds:
             rid = hashlib.sha256(s.x.tobytes() + "|".join(sorted(s.files)).encode()).hexdigest()[:16]
             ta = time.perf_counter()
-            res = self.engine.run(s, rid)
-            res["model_name"] = config.MODEL_LABEL
+            key, eng = self.engine_for(s.source)
+            res = eng.run(s, rid)
+            res["model_name"], res["model_key"] = self.labels[key], key
             tb = time.perf_counter()
             render.figure(s, res, RESULTS / f"{rid}.png")
             tc = time.perf_counter()
