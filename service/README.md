@@ -7,6 +7,7 @@ links:
   - docs/02-ontology.md
   - docs/03-benchmarks.md
   - deploy/django/README.md
+  - samples/README.md
   - ../research/09-finetune.md
   - ../research/10-finetune-report.md
 ---
@@ -31,8 +32,9 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
 ```
 
 Опубликовано: **https://scilibai.ru/ion/** — за входом сайта, доступ у сотрудников и группы `ion`
-([deploy/django/](deploy/django/README.md)). Напрямую на сервере: `ssh -L 8506:127.0.0.1:8506 scilib-main`,
-затем http://localhost:8506/ (страница работает; `/api/*` с файлом `local/ion_token` требует токена).
+([deploy/django/](deploy/django/README.md)). Страница сайта — шаблон SciLib (`base.html`), внутри — фрагмент
+модуля `GET /api/ui`. Напрямую на сервере: `ssh -L 8506:127.0.0.1:8506 scilib-main`, затем http://localhost:8506/
+(та же страница без сайта; `/api/*` с файлом `local/ion_token` требует токена — для работы нужен сайт).
 
 ## Что принимает
 
@@ -45,9 +47,15 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
 | «Парус-А» | `<id>.bin` + паспорт `<id>.csv` (+ `<id>_sc.csv`, `<id>_trace_*.bin`) | автоскейлинг «Паруса» |
 | картинки | ИПГ (ipg.geospace.ru), Ion2Png (NOAA), портал GIRO DIDBase, DIAS: PNG/JPEG/GIF | SAO, если приложен |
 
-Распознаются, но пока не разбираются: MMM и 16C (Digisonde-256), DFT (дрейф). Декодеры форматов и
+Картинка ИПГ сопоставляется с разметкой «Паруса» того же сеанса, если `_sc.csv` назван по имени картинки
+(`34502-20240404110000.png` + `34502-20240404110000_sc.csv`). Распознаются, но пока не разбираются: MMM и 16C
+(Digisonde-256), DFT (дрейф). Декодеры форматов и
 картинок — в библиотеке `pyon` (`pyon.parus`, `pyon.pictures`): тот же код, что в обучении E7.
 Формат «Парус» и макеты картинок — [docs/01-data.md](docs/01-data.md).
+
+**Образцы** — [samples/](samples/README.md): по 5 сеансов каждого формата (RSF, SBF, «Парус-А», картинки ИПГ,
+GIRO, Ion2Png, DIAS) из частей корпуса вне обучения, у каждого — эталон того же сеанса. На странице — блок
+«Образцы»: разбор на сервере и скачивание. Сборка из корпуса: `.venv/bin/python -m ionsvc.samples build`.
 
 ## Как устроено
 
@@ -59,8 +67,9 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
         ──► pipeline.py: U-Net статьи (GPU) → разметка + профиль → pyon.scaler → характеристики
         ──► onto.py: сцена → GraphDB scilib_ion (вывод OWL 2 RL) → формы SHACL → вердикт;
             при нарушении — исправление «снять F1 → E → Es → F1+E», характеристики пересчитываются
-        ──► render.py: рисунок PNG; service.py: запись JSON (local/results/<id>.*)
-        ──► app.py: страница и API (FastAPI)
+        ──► plotdata.py: данные рисунка (эхо — PNG в JSON, контуры областей, следы, профиль, эталон, подписи)
+        ──► render.py: сводный рисунок PNG; service.py: запись JSON (local/results/<id>.*)
+        ──► app.py: страница и API (FastAPI); static/ionplot.js рисует ионограмму в SVG на странице
 ```
 
 Модели — по источнику входа (`ionsvc/config.py`: `MODELS`, `ROUTE`; `/api/health` показывает обе и маршруты):
@@ -77,14 +86,23 @@ Ion2Png/GIRO — 0,065–0,105 МГц, 8–9 %; «Парус» и картинк
 «Парус» 2024–2025 0,064 и 5,0 %, ИПГ 0,075 и 10,2 %, картинки GIRO DB049 0,051 и 1,7 %, Ion2Png 0,045 и 2,2 %;
 новая станция (Иркутск, картинки GIRO) — 0,233 и 23,7 %, перенос туда не достигнут.
 
-API: `POST /api/analyze` (multipart `files`), `GET /api/result/<id>` и `<id>.png`, `GET /api/recent`,
-`GET /api/health` (модель, устройство, версия онтологии, самопроверка 21/21, счётчик склеек `sameAs`).
+**Рисунок на странице** (`static/ionplot.js`, SVG): эхо (O и X своими цветами, непрозрачность — сила; под
+разметкой — серое), области слоёв сети контурами, следы и профиль fp(h), следы и профиль эталона пунктиром,
+подписи критических частот (сверху) и высот (справа) с направляющими к следам, имена слоёв у следов, шкалы
+с делениями через 0,5 МГц и 10 км, перекрестье с отсчётом частоты, высоты и следов. Переключатели: «с разметкой /
+без разметки» (на карточке и для всех сразу), области, следы, подписи, профиль, эталон; выгрузка PNG и SVG того,
+что на экране. Цвета слоёв и эха проверены валидатором палитры (дальтонизм, контраст на белом).
+
+API: `POST /api/analyze` (multipart `files`), `GET /api/result/<id>` (JSON с данными рисунка `plot`) и `<id>.png`
+(сводный рисунок), `GET /api/recent`, `GET /api/ui` (фрагмент страницы), `GET /api/samples`,
+`GET /api/samples/<формат>/<файл>` и `<формат>.zip`, `POST /api/samples/analyze?fmt=&sid=` (разбор образца),
+`GET /api/health` (модели и маршруты, устройство, версия онтологии, самопроверка 21/21, склейки `sameAs`).
 Если задан `ION_TOKEN` (файл `local/ion_token`), `/api/*` отвечает только с `Authorization: Bearer`.
 
 ## Проверки
 
 ```bash
-.venv/bin/python -m pytest -q tests                 # 6 тестов (один — с GraphDB)
+.venv/bin/python -m pytest -q tests                 # 15 тестов (один — с GraphDB; рисунок — через node, если есть)
 .venv/bin/python -m ionsvc.onto parity              # онтология в GraphDB против pyon.validate: 21/21
 .venv/bin/python -m bench.reproduce_paper           # числа статьи кодом сервиса
 .venv/bin/python -m bench.collect && .venv/bin/python -m bench.sources   # перенос на другие источники
@@ -94,9 +112,10 @@ API: `POST /api/analyze` (multipart `files`), `GET /api/result/<id>` и `<id>.pn
 
 | Путь | Что |
 |---|---|
-| `ionsvc/` | модуль: `formats`, `parus`, `picture`, `lowell`, `pipeline`, `onto`, `onto_cases`, `render`, `service`, `app`, `static/index.html`, `data/` (станции, шаблоны цифр) |
+| `ionsvc/` | модуль: `formats`, `parus`, `picture`, `lowell`, `pipeline`, `onto`, `onto_cases`, `plotdata`, `render`, `service`, `samples`, `app`, `static/` (`app.html` — фрагмент страницы, `shell.html` — страница модуля, `ionplot.js` — рисунок), `data/` (станции, шаблоны цифр) |
 | `analysis/` | опись хранилища `ionogram` (`s3io`, `inventory`, `parus_inventory`) |
 | `bench/` | воспроизведение статьи, сбор выборок, бенчмарк источников |
-| `deploy/django/` | приложение `ion` для сайта (не установлено) |
+| `deploy/django/` | приложение `ion` для сайта (установлено: scilibai.ru `site/ion`) |
+| `samples/` | образцы входов (README и опись в git; файлы собираются из корпуса) |
 | `docs/` | анализ данных, онтология в GraphDB, бенчмарки |
 | `local/` (вне git) | результаты, журналы, выборки, временные файлы |
