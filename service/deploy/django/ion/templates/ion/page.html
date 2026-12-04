@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% comment %}Сервис ионограмм: заголовок раздела — как у остальных страниц сайта (крошки, eyebrow, h1, вводный абзац),
+  ниже — фрагмент модуля laboratory/ion/service (GET /api/ui), стили которого привязаны к переменным main.css.{% endcomment %}
+
+{% block title %}Ионограммы · SciLib{% endblock %}
+{% block meta_description %}Разметка ионограмм вертикального зондирования и характеристики ионосферы с проверкой онтологией: Digisonde (RSF, SBF), «Парус-А», картинки ионограмм.{% endblock %}
+{% block og_title %}Ионограммы — SciLib{% endblock %}
+{% block canonical %}{% endblock %}
+
+{% block extra_head %}
+<meta name="robots" content="noindex" />
+<style>
+  .ion-crumbs { font-size: 13px; color: var(--ink-muted); margin-bottom: 18px; }
+  .ion-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; }
+  .ion-crumbs a { color: var(--ink-muted); }
+  .ion-crumbs a:hover { color: var(--integral); }
+  .ion-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--ink-muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:56px; padding-bottom:72px; border-bottom:none;">
+  <div class="container">
+    <nav class="ion-crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{{ lang_prefix }}/lab/">Лаборатория</a></li>
+        <li><span aria-current="page">Ионограммы</span></li>
+      </ol>
+    </nav>
+    <p class="section__eyebrow">Лаборатория · сервис</p>
+    <h1 class="section__title" style="font-size:48px; line-height:1.05; margin-bottom:18px;">Ионограммы</h1>
+    <p class="section__lead">Разметка следов слоёв и характеристики ионосферы по сырой ионограмме Digisonde или «Паруса-А» либо по её картинке. Каждую разметку проверяет онтология интерпретации ионограмм.</p>
+    {% if ui %}
+      {{ ui }}
+    {% else %}
+      <p class="muted">Сервис ионограмм сейчас не отвечает: модуль перезапускается или остановлен. Обновите страницу через минуту.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,9 +1,12 @@
-"""ion/views.py — сервис ионограмм на scilibai.ru/ion/ за входом сайта: прокси к модулю
-laboratory/ion/service (127.0.0.1:8506, тот же хост, что solver-api).
+"""ion/views.py — сервис ионограмм на scilibai.ru/ion/ за входом сайта.
+
+Страница — шаблон сайта (ion/page.html поверх base.html: шапка, подвал, палитра и шрифты SciLib), внутри —
+фрагмент модуля laboratory/ion/service (GET /api/ui: разметка, стили под .ion-app, рисунок ionplot.js).
+/ion/api/* — прокси к модулю (127.0.0.1:8506, тот же хост, что solver-api) с заголовком
+Authorization: Bearer ION_API_TOKEN (без токена модуль на /api/* не отвечает); строка запроса передаётся
+и для POST (разбор образца: /api/samples/analyze?fmt=…&sid=…).
 
 Доступ: вошедший пользователь — сотрудник (is_staff) или участник группы ION_ACCESS_GROUP («ion»).
-К модулю — с заголовком Authorization: Bearer ION_API_TOKEN (без токена модуль на /api/* не отвечает).
-Страница модуля использует относительные ссылки, поэтому работает под префиксом /ion/ без правок.
 """
 from __future__ import annotations
 
@@ -12,6 +15,8 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
+from django.shortcuts import render
+from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
@@ -34,10 +39,12 @@ def page(request):
     if not _allowed(request.user):
         raise PermissionDenied
     try:
-        r = requests.get(settings.ION_API_URL.rstrip("/") + "/", timeout=10)
+        r = requests.get(settings.ION_API_URL.rstrip("/") + "/api/ui", headers=_headers(), timeout=10)
+        r.raise_for_status()
+        ui = mark_safe(r.text)                 # фрагмент собственного модуля с localhost, не пользовательский ввод
     except requests.RequestException:
-        return _unavailable()
-    return HttpResponse(r.content, status=r.status_code, content_type="text/html; charset=utf-8")
+        ui = None
+    return render(request, "ion/page.html", {"ui": ui}, status=200 if ui else 503)
 
 
 @login_required
@@ -50,7 +57,8 @@ def api(request, rest: str):
         if request.method == "POST":
             files = [("files", (f.name, f, f.content_type or "application/octet-stream"))
                      for f in request.FILES.getlist("files")]
-            r = requests.post(url, files=files, headers=_headers(), timeout=settings.ION_API_TIMEOUT)
+            r = requests.post(url, params=request.GET, files=files or None, headers=_headers(),
+                              timeout=settings.ION_API_TIMEOUT)
         else:
             r = requests.get(url, params=request.GET, headers=_headers(), timeout=settings.ION_API_TIMEOUT)
     except requests.RequestException:
