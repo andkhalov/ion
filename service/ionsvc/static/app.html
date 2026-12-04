@@ -89,7 +89,8 @@
 .ion-app .ion-toggles{display:flex;flex-wrap:wrap;gap:6px}
 .ion-app .ion-actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .ion-app .ionplot{position:relative;border:1px solid var(--i-rule-soft)}
-.ion-app .ionplot__svg svg{display:block;width:100%;height:auto;max-width:none;outline:none}
+.ion-app .ionplot__svg{overflow-x:auto}
+.ion-app .ionplot__svg svg{display:block;width:100%;min-width:680px;height:auto;max-width:none;outline:none}  /* на телефоне — прокрутка рисунка, а не мелкие подписи */
 .ion-app .ionplot__svg svg:focus-visible{outline:2px solid var(--i-primary);outline-offset:2px}
 .ion-app .ionplot__tip{position:absolute;z-index:5;pointer-events:none;min-width:170px;background:var(--i-surface);border:1px solid var(--i-rule);box-shadow:0 2px 8px rgba(0,0,0,.12);padding:7px 10px;font-size:12.5px;line-height:1.45;color:var(--i-soft)}
 .ion-app .ionplot__tip-head{font-family:var(--i-mono);font-weight:600;color:var(--i-ink);margin-bottom:2px}

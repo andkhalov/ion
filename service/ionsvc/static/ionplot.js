@@ -275,10 +275,11 @@
           if (st.profile && p.profile) { const q = p.profile.reduce((b, r) => (!b || Math.abs(r[1] - h) < Math.abs(b[1] - h)) ? r : b, null); if (q && Math.abs(q[1] - h) < 8) row(INK_SOFT, false, `${num(q[0], 2)} МГц`, "профиль сети fp(h)"); }
         }
         tip.hidden = false;
-        const box = el.getBoundingClientRect(), k = box.width / W;
-        let tx = x * k + 14, ty = y * k + 14;
-        if (tx + tip.offsetWidth > box.width) tx = x * k - tip.offsetWidth - 14;
-        if (ty + tip.offsetHeight > box.height) ty = y * k - tip.offsetHeight - 14;
+        const box = el.getBoundingClientRect(), sr = sv.getBoundingClientRect(), k = sr.width / W;
+        const px = sr.left - box.left + x * k, py = sr.top - box.top + y * k;     // рисунок может быть шире рамки (прокрутка)
+        let tx = px + 14, ty = py + 14;
+        if (tx + tip.offsetWidth > box.width) tx = px - tip.offsetWidth - 14;
+        if (ty + tip.offsetHeight > box.height) ty = py - tip.offsetHeight - 14;
         tip.style.left = Math.max(0, tx) + "px"; tip.style.top = Math.max(0, ty) + "px";
       }
       function hide() { g.style.display = "none"; tip.hidden = true; }
