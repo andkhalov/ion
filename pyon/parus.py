@@ -209,22 +209,71 @@ def pseudo_sao(traces: dict[str, tuple[np.ndarray, np.ndarray]], sc: dict | None
     return sao
 
 
+class ZipIndex:
+    """Опись членов zip без объектов ZipInfo (≈ 400 байт на член, у каждого воркера — своя копия): имена —
+    отсортированный массив bytes, смещение, размеры и метод сжатия — int64 (≈ 60 байт на член). Строится в
+    родительском процессе; воркеры DataLoader получают её через fork без копирования страниц — у элементов numpy
+    нет счётчиков ссылок (инцидент 2026-12-04: рост памяти воркеров E7, research/09-finetune.md §7)."""
+
+    def __init__(self, path):
+        import zipfile
+        with zipfile.ZipFile(path) as z:
+            infos = z.infolist()
+            names = np.array([i.filename.encode("utf-8") for i in infos])
+            meta = np.array([(i.header_offset, i.compress_size, i.file_size, i.compress_type) for i in infos], np.int64)
+        order = np.argsort(names, kind="stable")
+        self.path, self.names, self.meta = str(path), names[order], meta[order]
+
+    def read(self, fd: int, member: str) -> bytes | None:
+        """Член по имени: os.pread не трогает смещение файла — дескриптор можно делить между процессами."""
+        import os
+        import zlib
+        key = member.encode("utf-8")
+        k = int(np.searchsorted(self.names, key))
+        if k >= len(self.names) or self.names[k] != key:
+            return None
+        off, csize, _usize, method = (int(v) for v in self.meta[k])
+        h = os.pread(fd, 30, off)
+        if h[:4] != b"PK\x03\x04":
+            raise ValueError(f"{self.path}: нет локального заголовка {member}")
+        n, e = struct.unpack("<HH", h[26:30])
+        data = os.pread(fd, csize, off + 30 + n + e)
+        if method == 0:
+            return data
+        if method == 8:
+            return zlib.decompress(data, -15)
+        raise ValueError(f"{self.path}: метод сжатия {method} не поддержан ({member})")
+
+
+_INDEX: dict = {}                              # путь zip → ZipIndex (общая на процесс, наследуется воркерами)
+
+
 class ZipReader:
-    """Чтение сеанса «Паруса» прямо из годового zip (без распаковки на диск); один экземпляр на воркер."""
+    """Чтение сеанса «Паруса» прямо из годового zip (без распаковки на диск). Описи zip — общие (ZipIndex,
+    `preload` в родительском процессе до запуска воркеров); дескрипторы файлов открываются по требованию."""
 
     def __init__(self, root):
         from pathlib import Path
-        import zipfile
-        self.root, self._z, self._zipfile = Path(root), {}, zipfile
+        self.root, self._fd = Path(root), {}
+
+    def index(self, zipname: str) -> ZipIndex:
+        key = str(self.root / zipname)
+        ix = _INDEX.get(key)
+        if ix is None:
+            ix = _INDEX[key] = ZipIndex(key)
+        return ix
+
+    def preload(self, zipnames) -> "ZipReader":
+        for zn in sorted({str(z) for z in zipnames}):
+            self.index(zn)
+        return self
 
     def read(self, zipname: str, member: str) -> bytes | None:
-        z = self._z.get(zipname)
-        if z is None:
-            z = self._z[zipname] = self._zipfile.ZipFile(self.root / zipname)
-        try:
-            return z.read(member)
-        except KeyError:
-            return None
+        import os
+        fd = self._fd.get(zipname)
+        if fd is None:
+            fd = self._fd[zipname] = os.open(self.root / zipname, os.O_RDONLY)
+        return self.index(zipname).read(fd, member)
 
     def session(self, zipname: str, sid: str, traces: str = "") -> dict:
         """→ {bin, passport, scaled (текст), traces: {слой: (f, h)}} для сеанса sid."""

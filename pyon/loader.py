@@ -310,6 +310,16 @@ class BlockMixSampler(Sampler):
         return self.n
 
 
+def _bytes(col) -> np.ndarray:
+    """Строки столбца → numpy bytes (UTF-8). У элементов нет счётчиков ссылок: воркеры DataLoader (fork) читают их, не
+    копируя страницы родителя (массив объектов str копировался бы постранично — рост памяти E7, 2026-12-04)."""
+    return np.char.encode(pd.Series(col).fillna("").astype(str).to_numpy().astype("U"), "utf-8")
+
+
+def _s(b) -> str:
+    return b.decode("utf-8")
+
+
 def _out(x, y, p, r):
     return (torch.from_numpy(np.ascontiguousarray(x, np.uint8)), torch.from_numpy(np.ascontiguousarray(y, np.int8)),
             torch.from_numpy(np.asarray(p, np.float32)), torch.from_numpy(np.asarray(r, np.float32)))
@@ -319,7 +329,7 @@ class PictureDataset(Dataset):
     """Картинка (GIRO DIDBase, Ion2Png, DIAS) ↔ SAO NOAA того же сеанса (pyon.corpus7)."""
 
     def __init__(self, df: pd.DataFrame, train: bool = False, echo=(30, 80), echo_eval: int = 50):
-        self.img, self.sao = df["img"].to_numpy(), df["sao"].to_numpy()
+        self.img, self.sao = _bytes(df["img"]), _bytes(df["sao"])
         self.train, self.echo, self.echo_eval = train, echo, echo_eval
 
     def __len__(self):
@@ -329,10 +339,10 @@ class PictureDataset(Dataset):
         from PIL import Image
         from pyon import pictures
         try:
-            im = np.asarray(Image.open(E7_RAW / self.img[i]).convert("RGB"))
+            im = np.asarray(Image.open(E7_RAW / _s(self.img[i])).convert("RGB"))
             v = int(_rng(i).integers(self.echo[0], self.echo[1] + 1)) if self.train else self.echo_eval
             x = pictures.decode(im, echo_value=v)[0]
-            sao = dfm.read_sao(E7_RAW / self.sao[i])
+            sao = dfm.read_sao(E7_RAW / _s(self.sao[i]))
             return _out(x, canon.masks_from_sao(sao), canon.profile_from_sao(sao), ref_from_sao(sao))
         except Exception:
             return _out(*_empty())
@@ -344,10 +354,13 @@ class ParusDataset(Dataset):
 
     def __init__(self, df: pd.DataFrame, picture: bool = False, train: bool = False, jitter_db: float = 6.0,
                  zips: Path = ROOT / "data/parus/zips"):
-        self.zip, self.id = df["zip"].to_numpy(), df["id"].astype(str).to_numpy()
-        self.traces = (df["traces"].fillna("").to_numpy() if "traces" in df else np.array(["F2o|F1o|Eo"] * len(df)))
-        self.img = df["img"].to_numpy() if picture else None
-        self.picture, self.train, self.jitter, self.zips, self._zr = picture, train, jitter_db, zips, None
+        from pyon import parus
+        self.zip, self.id = _bytes(df["zip"]), _bytes(df["id"])
+        self.traces = _bytes(df["traces"] if "traces" in df else pd.Series(["F2o|F1o|Eo"] * len(df)))
+        self.img = _bytes(df["img"]) if picture else None
+        self.picture, self.train, self.jitter, self.zips = picture, train, jitter_db, zips
+        # описи zip — здесь, в родительском процессе: воркеры наследуют их через fork без копирования
+        self._zr = parus.ZipReader(zips).preload(np.unique(self.zip).astype(str)) if len(df) else parus.ZipReader(zips)
 
     def __len__(self):
         return len(self.zip)
@@ -355,14 +368,12 @@ class ParusDataset(Dataset):
     def __getitem__(self, i: int):
         from pyon import parus
         try:
-            if self._zr is None:
-                self._zr = parus.ZipReader(self.zips)                     # своя копия в каждом воркере
-            s = self._zr.session(self.zip[i], self.id[i], self.traces[i] or "F2o|F1o|Eo")
+            s = self._zr.session(_s(self.zip[i]), _s(self.id[i]), _s(self.traces[i]) or "F2o|F1o|Eo")
             off = parus.OFFSET_DB + (float(_rng(i).uniform(-self.jitter, self.jitter)) if self.train else 0.0)
             if self.picture:
                 from PIL import Image
                 from pyon import pictures
-                x = pictures.decode(np.asarray(Image.open(E7_RAW / self.img[i]).convert("RGB")), "ipg", offset_db=off)[0]
+                x = pictures.decode(np.asarray(Image.open(E7_RAW / _s(self.img[i])).convert("RGB")), "ipg", offset_db=off)[0]
             else:
                 x = parus.to_canon(parus.parse_bin(s["bin"]), offset_db=off)
             sc_text = s["scaled"].decode("utf-8", "replace") if s["scaled"] else ""

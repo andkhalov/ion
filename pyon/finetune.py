@@ -20,6 +20,7 @@ finetune.py — этап E7: дообучение сети статьи на к�
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import sys
 import time
@@ -301,6 +302,9 @@ def train(cfg: FTConfig) -> dict:
     print("  старт (сеть статьи): " + " ".join(f"{s} {m0.get(f'val/{s}/foF2_med', np.nan):.3f}/{m0.get(f'val/{s}/foF2_gross', np.nan):.1%}"
                                                for s in val), flush=True)
     best, hist = dict(value=float("inf"), epoch=-1), []
+    # постоянные воркеры создаются при первой итерации: объекты родителя — в постоянное поколение сборщика, чтобы
+    # его обход в воркерах не копировал их страницы (copy-on-read после fork; рост памяти E7 2026-12-04)
+    gc.collect(); gc.freeze()
     for ep in range(cfg.epochs):
         sampler.set_epoch(ep)
         net.train(); t_ep = time.time(); n = 0
