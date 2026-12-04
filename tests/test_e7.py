@@ -83,3 +83,10 @@ def test_block_mix_sampler():
     assert np.mean([len(set(x)) > 1 for x in src.reshape(-1, 64)]) > 0.9    # пакет смешан по источникам
     s.set_epoch(1)
     assert not np.array_equal(np.array(list(s))[:64], a[:64])                # эпохи различаются
+
+
+def test_report_statistics():
+    from pyon.finetune_report import mcnemar_exact, wilson
+    lo, hi = wilson(0, 10)
+    assert lo == pytest.approx(0.0, abs=1e-12) and hi == pytest.approx(0.2775, abs=1e-3)
+    assert mcnemar_exact(0, 5) == pytest.approx(0.0625) and mcnemar_exact(3, 3) == 1.0 and mcnemar_exact(0, 0) == 1.0
