@@ -1,15 +1,16 @@
 ---
 type: reference
-status: draft
+status: done
 links:
   - ../../README.md
   - ../../docs/02-ontology.md
 ---
 
-# Публикация на scilibai.ru/ion/ (подготовлено, не включено)
+# Публикация на scilibai.ru/ion/
 
-Сайт не изменён. Шаги ниже выполняются только после согласия владельца: они меняют репозиторий
-сайта (`andkhalov/scilibai_site`) и перезапускают `scilibai-web`.
+**Выполнено 2026-12-04** (разрешение владельца): сайт `1f1fea5` + `488cf1e`, группа `ion`, токен —
+файлом `service/local/ion_token` (сайт читает его через `ION_API_TOKEN_FILE`; HUP gunicorn вместо
+перезапуска службы). Ниже — исходные шаги; отличие от них: токен из файла, а не из окружения службы.
 
 1. Токен модуля: `python3 -c "import secrets; print(secrets.token_urlsafe(32))" > service/local/ion_token`,
    затем `service/run.sh stop && service/run.sh start` — модуль отвечает на `/api/*` только с токеном.

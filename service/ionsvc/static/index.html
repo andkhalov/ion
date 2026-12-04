@@ -99,21 +99,38 @@ function card(r){
 }
 function bindImgs(){document.querySelectorAll(".fig img").forEach(i=>i.onclick=()=>{$("#lightbox img").src=i.src;$("#lightbox").style.display="flex"})}
 $("#lightbox").onclick=()=>$("#lightbox").style.display="none";
+// Файлы одного сеанса — по общему корню имени (как ionsvc.formats.stem_of). Запросы — порциями:
+// публичный прокси сайта не пропускает тело больше 1 МБ, а gunicorn обрывает запрос через 60 с.
+const MAX_BYTES=900*1024, MAX_GROUPS=8;
+function stemOf(n){n=n.split(/[\\/]/).pop().replace(/_(trace_[A-Za-z0-9]+|sc)\.(bin|csv)$/i,"").replace(/_(IO|EDP)\.png$/i,"");const k=n.lastIndexOf(".");return k>0?n.slice(0,k):n}
+function batches(files){
+  const g=new Map(); for(const f of files){const s=stemOf(f.name);if(!g.has(s))g.set(s,[]);g.get(s).push(f)}
+  const out=[], tooBig=[]; let cur=[], size=0, n=0;
+  for(const [s,fs] of g){const b=fs.reduce((a,f)=>a+f.size,0);
+    if(b>MAX_BYTES){tooBig.push(`${s}: ${(b/1048576).toFixed(1)} МБ — больше 0,9 МБ, публичный прокси не пропустит; распакуйте архив или пришлите сеансы по частям`);continue}
+    if(cur.length&&(size+b>MAX_BYTES||n>=MAX_GROUPS)){out.push(cur);cur=[];size=0;n=0}
+    cur.push(...fs);size+=b;n++}
+  if(cur.length)out.push(cur); return [out,tooBig];
+}
 async function send(files){
   if(!files.length) return;
-  const fd=new FormData(); for(const f of files) fd.append("files",f,f.name);
-  status.innerHTML=`<span class="spin"></span>Обработка ${files.length} файл(ов)…`;
-  try{
-    const csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1];
-    const r=await fetch("api/analyze",{method:"POST",body:fd,headers:csrf?{"X-CSRFToken":decodeURIComponent(csrf)}:{}});
-    const j=await r.json();
-    if(!r.ok) throw new Error(j.detail||r.statusText);
-    let html=j.results.map(card).join("");
-    if(j.skipped.length) html+=`<section class="card skipped"><h3>Не обработано</h3><ul>${j.skipped.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section>`;
-    out.innerHTML=html+out.innerHTML; bindImgs();
-    status.textContent=`Готово: ${j.results.length} сеанс(ов)${j.skipped.length?`, пропущено ${j.skipped.length}`:""}.`;
-    loadRecent();
-  }catch(e){status.innerHTML=`<span style="color:var(--bad)">Ошибка: ${esc(e.message)}</span>`}
+  const [parts,tooBig]=batches(files);
+  const csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1];
+  let done=0, skipped=[...tooBig];
+  for(const [k,part] of parts.entries()){
+    status.innerHTML=`<span class="spin"></span>Обработка: порция ${k+1} из ${parts.length} (${part.length} файл(ов))…`;
+    const fd=new FormData(); for(const f of part) fd.append("files",f,f.name);
+    try{
+      const r=await fetch("api/analyze",{method:"POST",body:fd,headers:csrf?{"X-CSRFToken":decodeURIComponent(csrf)}:{}});
+      const j=await r.json().catch(()=>({detail:`HTTP ${r.status}`}));
+      if(!r.ok) throw new Error(j.detail||r.statusText);
+      out.innerHTML=j.results.map(card).join("")+out.innerHTML; bindImgs();
+      done+=j.results.length; skipped.push(...j.skipped);
+    }catch(e){skipped.push(`порция ${k+1} (${part.map(f=>f.name).join(", ")}): ${e.message}`)}
+  }
+  if(skipped.length) out.innerHTML=`<section class="card skipped"><h3>Не обработано</h3><ul>${skipped.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section>`+out.innerHTML;
+  status.textContent=`Готово: ${done} сеанс(ов)${skipped.length?`, не обработано ${skipped.length}`:""}.`;
+  loadRecent();
 }
 zone.onclick=()=>pick.click(); zone.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")pick.click()};
 pick.onchange=()=>{send([...pick.files]);pick.value=""};

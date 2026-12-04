@@ -28,9 +28,9 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
 ./run.sh start | stop | status              # веб-сервис на 127.0.0.1:8506, журнал local/logs/app.log
 ```
 
-Посмотреть с рабочей машины: `ssh -L 8506:127.0.0.1:8506 scilib-main`, затем http://localhost:8506/.
-Публикация на scilibai.ru/ion/ под входом сайта подготовлена в [deploy/django/](deploy/django/README.md)
-и включается только по решению владельца.
+Опубликовано: **https://scilibai.ru/ion/** — за входом сайта, доступ у сотрудников и группы `ion`
+([deploy/django/](deploy/django/README.md)). Напрямую на сервере: `ssh -L 8506:127.0.0.1:8506 scilib-main`,
+затем http://localhost:8506/ (страница работает; `/api/*` с файлом `local/ion_token` требует токена).
 
 ## Что принимает
 
