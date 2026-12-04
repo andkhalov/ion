@@ -70,3 +70,16 @@ def test_parus_dataset_shapes():
     x, y, p, r = ds[0]
     assert tuple(x.shape) == (2, canon.NH, canon.NF) and tuple(y.shape) == (canon.NH, canon.NF)
     assert tuple(p.shape) == (canon.NH,) and r.shape[0] == len(L.REF_CHARS) and abs(float(r[0]) - 2.57) < 1e-6
+
+
+def test_block_mix_sampler():
+    from pyon.loader import BlockMixSampler
+    s = BlockMixSampler([100000, 50000, 20000], [0.5, 0.3, 0.2], 19968, block=2048, seed=0, piece=8)
+    a = np.array(list(s))
+    src = np.digitize(a, [100000, 150000])
+    assert len(a) == 19968 and abs((src == 0).mean() - 0.5) < 0.03 and abs((src == 2).mean() - 0.2) < 0.03
+    pieces = a.reshape(-1, 8)
+    assert np.all(np.diff(pieces, axis=1) == 1)                              # кусок — подряд (чтение с диска)
+    assert np.mean([len(set(x)) > 1 for x in src.reshape(-1, 64)]) > 0.9    # пакет смешан по источникам
+    s.set_epoch(1)
+    assert not np.array_equal(np.array(list(s))[:64], a[:64])                # эпохи различаются

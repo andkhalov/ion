@@ -259,12 +259,16 @@ def _rng(i: int):
 
 
 class BlockMixSampler(Sampler):
-    """Смесь источников ConcatDataset блоками подряд идущих индексов: на HDD чтение внутри блока почти
-    последовательное (файлы лежат в порядке манифеста — как в BlockShuffleSampler статьи). sizes — длины
-    источников по порядку, weights — доли в эпохе, n — образцов на эпоху, block — длина блока."""
+    """Смесь источников ConcatDataset для чтения с HDD (research/09-finetune.md §6). Эпоха — блоки по `block`
+    подряд идущих индексов (файлы лежат на диске в порядке манифеста — как BlockShuffleSampler статьи), число
+    блоков источника пропорционально его доле `weights`. Блоки идут группами по `group`; внутри группы выдаются
+    куски по `piece` подряд идущих индексов из блоков по очереди: диск читает подряд (group потоков), а пакет
+    из batch образцов составлен из batch/piece кусков разных блоков — смешан по источникам и суткам
+    (BatchNorm на пакетах из одного источника — не н.о.р. выборка, Ioffe 2017, §4.3; lit/finetune/Ioffe_2017_batch_renorm_nonIID_arXiv1702.03275.pdf)."""
 
-    def __init__(self, sizes, weights, n: int, block: int = 256, seed: int = 0):
+    def __init__(self, sizes, weights, n: int, block: int = 2048, seed: int = 0, piece: int = 8, group: int = 8):
         self.sizes, self.n, self.block, self.seed, self.epoch = list(sizes), int(n), int(block), seed, 0
+        self.piece, self.group = int(piece), int(group)
         w = np.asarray(weights, float)
         self.w = w / w.sum()
         self.off = np.concatenate([[0], np.cumsum(self.sizes)[:-1]])
@@ -284,13 +288,23 @@ class BlockMixSampler(Sampler):
         return out
 
     def __iter__(self):
-        k = 0
-        for st, b in self._blocks():
-            for j in range(st, st + b):
-                if k >= self.n:
-                    return
-                yield j
-                k += 1
+        k, blocks = 0, self._blocks()
+        for g in range(0, len(blocks), self.group):
+            grp = blocks[g:g + self.group]
+            pos = [0] * len(grp)
+            while True:
+                live = [q for q in range(len(grp)) if pos[q] < grp[q][1]]
+                if not live:
+                    break
+                for q in live:
+                    st, b = grp[q]
+                    end = min(b, pos[q] + self.piece)
+                    for j in range(st + pos[q], st + end):
+                        if k >= self.n:
+                            return
+                        yield j
+                        k += 1
+                    pos[q] = end
 
     def __len__(self):
         return self.n

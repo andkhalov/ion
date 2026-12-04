@@ -54,12 +54,12 @@ class FTConfig:
     variant: str = "lognorm"                 # lognorm | baseline (без L_logic)
     lam: float = 0.5
     lam_prof: float = 0.5
-    epochs: int = 20
-    samples_per_epoch: int = 240_000
+    epochs: int = 16
+    samples_per_epoch: int = 200_000
     batch: int = 64
     lr: float = 5e-4
     amp: bool = True
-    workers: int = 6
+    workers: int = 12                        # загрузка упирается в диск (HDD), не в CPU: 7 → 145 обр/с, 12 → 187 (холодный замер)
     seed: int = 0
     mix: str = "giro:0.35,ion2png:0.10,dias:0.10,parus:0.15,ipg:0.10,rsf:0.20"
     val_per_source: int = 1000
@@ -67,7 +67,8 @@ class FTConfig:
     echo_lo: int = 30
     echo_hi: int = 80
     jitter_db: float = 6.0
-    block: int = 256                         # длина блока подряд идущих образцов (BlockMixSampler)
+    block: int = 2048                        # длина блока подряд идущих образцов (BlockMixSampler)
+    piece: int = 8                           # кусок подряд идущих образцов в пакете (пакет = batch/piece кусков разных блоков)
     limit: int = 0                           # smoke: строк на источник (обучение)
     max_steps: int = 0
     dry: bool = False
@@ -213,7 +214,7 @@ def train(cfg: FTConfig) -> dict:
     ds_train = ConcatDataset(parts)
     # блоки подряд идущих образцов (HDD: случайное чтение мелких файлов ≈ 100 мс/файл под нагрузкой)
     sampler = L.BlockMixSampler([len(p_) for p_ in parts], [mix[s_] for s_ in counts], cfg.samples_per_epoch,
-                                block=cfg.block, seed=cfg.seed)
+                                block=cfg.block, seed=cfg.seed, piece=cfg.piece)
     dl = DataLoader(ds_train, batch_size=cfg.batch, sampler=sampler, num_workers=cfg.workers,
                     persistent_workers=cfg.workers > 0, prefetch_factor=4 if cfg.workers else None,
                     pin_memory=dev.type == "cuda", drop_last=True)
