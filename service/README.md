@@ -41,9 +41,10 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
 |---|---|---|
 | Digisonde DPS-4/4D | RSF, SBF (+ SAO того же сеанса) | ARTIST из SAO |
 | «Парус-А» | `<id>.bin` + паспорт `<id>.csv` (+ `<id>_sc.csv`, `<id>_trace_*.bin`) | автоскейлинг «Паруса» |
-| картинки | ИПГ (ipg.geospace.ru), Ion2Png (NOAA), портал GIRO DIDBase: PNG/JPEG/GIF | SAO, если приложен |
+| картинки | ИПГ (ipg.geospace.ru), Ion2Png (NOAA), портал GIRO DIDBase, DIAS: PNG/JPEG/GIF | SAO, если приложен |
 
-Распознаются, но пока не разбираются: MMM и 16C (Digisonde-256), DFT (дрейф), картинки DIAS.
+Распознаются, но пока не разбираются: MMM и 16C (Digisonde-256), DFT (дрейф). Декодеры форматов и
+картинок — в библиотеке `pyon` (`pyon.parus`, `pyon.pictures`): тот же код, что в обучении E7.
 Формат «Парус» и макеты картинок — [docs/01-data.md](docs/01-data.md).
 
 ## Как устроено
@@ -52,7 +53,7 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
 файлы ──► formats.py ──► каноническая матрица 2×128×128 (O, X; 1–15 МГц × 80–720 км)
             ├ RSF/SBF: pyon.digi_formats.read_canon (тот же путь, что в статье)
             ├ «Парус»: parus.py (формат восстановлен по данным хранилища)
-            └ картинки: picture.py (ИПГ) / lowell.py (Ion2Png, GIRO; оси читаются с картинки)
+            └ картинки: pyon.pictures (ИПГ, Lowell — Ion2Png и GIRO, DIAS; оси читаются с картинки)
         ──► pipeline.py: U-Net статьи (GPU) → разметка + профиль → pyon.scaler → характеристики
         ──► onto.py: сцена → GraphDB scilib_ion (вывод OWL 2 RL) → формы SHACL → вердикт;
             при нарушении — исправление «снять F1 → E → Es → F1+E», характеристики пересчитываются
