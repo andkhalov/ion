@@ -21,8 +21,14 @@ DEVICE = os.environ.get("ION_DEVICE", "cuda")
 # Модели по источнику входа (этап E7, research/09-finetune.md, итоги — research/10-finetune-report.md): ключ →
 # (веса, подпись); маршрут — Sounding.source (RSF, SBF, ПАРУС, КАРТИНКА-ИПГ, КАРТИНКА-LOWELL, КАРТИНКА-DIAS) → ключ.
 # Источник без маршрута и пустые таблицы — модель статьи (WEIGHTS).
-MODELS: dict[str, tuple[Path, str]] = {}
-ROUTE: dict[str, str] = {}
+# E7/u_lognorm (эпоха 11, md5 d6900e3c…; копия runs/E7/u_lognorm/weights.pt): на тестовых частях медиана |ΔfoF2|
+# DIAS 0,292 → 0,058 МГц, «Парус» 2024–2025 0,144 → 0,064, ИПГ 0,171 → 0,075, GIRO DB049 0,091 → 0,051, Ion2Png
+# 0,075 → 0,045; на RSF — 0,063 → 0,065 и больше отбраковок контура, поэтому RSF/SBF остаются у модели статьи.
+E7_WEIGHTS = Path(os.environ.get("ION_E7_WEIGHTS", LOCAL / "models/e7_u_lognorm_ep11.pt"))
+MODELS: dict[str, tuple[Path, str]] = (
+    {"e7": (E7_WEIGHTS, "U-Net E7: дообучение на картинках и «Парусе-А» (логарифмический штраф, эпоха 11)")}
+    if E7_WEIGHTS.exists() else {})
+ROUTE: dict[str, str] = {"ПАРУС": "e7", "КАРТИНКА-ИПГ": "e7", "КАРТИНКА-LOWELL": "e7", "КАРТИНКА-DIAS": "e7"}
 
 # Онтология: файлы pyonto (источник для загрузки) и репозиторий GraphDB (источник истины в работе).
 PYONTO = ION / "pyonto"
