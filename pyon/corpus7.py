@@ -13,7 +13,7 @@ corpus7.py — корпус этапа E7 (research/09-finetune.md §2–3): р�
 
 CLI (из корня проекта):
   python -m pyon.corpus7 pairs                       списки пар → data/e7/pairs_<источник>.csv
-  python -m pyon.corpus7 download [--source S] [--par 3] [--chunk 4000]   недостающие файлы
+  python -m pyon.corpus7 download [--source S] [--par 8] [--method direct|bundle]   недостающие файлы
   python -m pyon.corpus7 manifest                    манифесты с разбиением → data/e7/manifest_<источник>.csv
 """
 from __future__ import annotations
@@ -178,7 +178,7 @@ def _sizes(paths: list[str]) -> dict:
     return out
 
 
-def cmd_download(sources, par: int, chunk: int):
+def cmd_download(sources, par: int, chunk: int, method: str = "direct"):
     from pyon import store
     for src in sources:
         f = E7 / f"pairs_{src}.csv"
@@ -190,6 +190,11 @@ def cmd_download(sources, par: int, chunk: int):
         sizes = _sizes(want)
         todo = [p for p in want if not (RAW / p).exists() or (RAW / p).stat().st_size != sizes.get(p, -1)]
         print(f"[{src}] нужно {len(want)}, нет или не того размера {len(todo)}", flush=True)
+        if method == "direct":                       # прямой S3 по описи (2026-12-04: /bundle рвётся на разреженных выборках)
+            n, nb = store.download_direct(todo, RAW, DB, workers=par, merge_gap=64 << 10,
+                                          log=lambda m: print(f"[{src}]{m}", flush=True))
+            print(f"[{src}] готово: {n} файлов, {nb / 1e9:.2f} ГБ", flush=True)
+            continue
         t0, done, nb, failed = time.time(), 0, 0, []
         parts = [todo[k:k + chunk] for k in range(0, len(todo), chunk)]
 
@@ -299,11 +304,12 @@ def main():
     ap.add_argument("--source", default="giro,ion2png,dias,ipg")
     ap.add_argument("--par", type=int, default=3)
     ap.add_argument("--chunk", type=int, default=4000)
+    ap.add_argument("--method", choices=["direct", "bundle"], default="direct")
     a = ap.parse_args()
     if a.cmd == "pairs":
         cmd_pairs()
     elif a.cmd == "download":
-        cmd_download(a.source.split(","), a.par, a.chunk)
+        cmd_download(a.source.split(","), a.par, a.chunk, a.method)
     else:
         cmd_manifest()
 
