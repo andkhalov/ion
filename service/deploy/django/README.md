@@ -12,6 +12,11 @@ links:
 файлом `service/local/ion_token` (сайт читает его через `ION_API_TOKEN_FILE`; HUP gunicorn вместо
 перезапуска службы). Ниже — исходные шаги; отличие от них: токен из файла, а не из окружения службы.
 
+**Обновлено 2026-12-04, вечер** (сайт `80e788b`): `/ion/` — шаблон `ion/templates/ion/page.html` поверх `base.html`
+сайта, внутри — фрагмент модуля `GET /api/ui`; прокси передаёт строку запроса и для POST (разбор образцов).
+Обновление приложения: скопировать `views.py`, `tests.py`, `templates/` в `site/ion/`, тесты сайта, HUP gunicorn;
+модуль перезапускать раньше сайта (страница берёт фрагмент у модуля).
+
 1. Токен модуля: `python3 -c "import secrets; print(secrets.token_urlsafe(32))" > service/local/ion_token`,
    затем `service/run.sh stop && service/run.sh start` — модуль отвечает на `/api/*` только с токеном.
 2. Приложение: скопировать `deploy/django/ion/` в `site/ion/`; в `config/settings/base.py`:
