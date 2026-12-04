@@ -14,6 +14,8 @@ links:
   - 06-experiment-plan.md
   - 07-experiment-report.md
   - 08-theses.md
+  - 09-finetune.md
+  - ../service/README.md
   - ../README.md
   - ../pyonto/README.md
 ---
@@ -61,3 +63,10 @@ links:
 [Э2](oblique_synthesis.md) · онтология → [`../pyonto/README.md`](../pyonto/README.md) ·
 библиотека → [`../pyon/__init__.py`](../pyon/__init__.py) · план эксперимента →
 [Э3](06-experiment-plan.md) · итоги → [Э4](07-experiment-report.md) · тезисы → [Э5](08-theses.md) · задача агенту → [`../CLAUDE.md`](../CLAUDE.md)
+
+## Волна 3: сервис и дообучение (декабрь 2026)
+
+| № | файл | что внутри |
+|---|---|---|
+| — | [`../service/README.md`](../service/README.md), [`../service/docs/`](../service/docs/01-data.md) | сервис ионограмм: анализ хранилища `ionogram`, онтология в GraphDB `scilib_ion`, воспроизведение статьи, бенчмарки источников |
+| Э6 | [`09-finetune.md`](09-finetune.md) | постановка E7: дообучение на картинках (GIRO, Ion2Png, DIAS, ИПГ) и «Парусе-А», полный корпус, гипотезы H1–H6 |
