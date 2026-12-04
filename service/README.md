@@ -7,6 +7,8 @@ links:
   - docs/02-ontology.md
   - docs/03-benchmarks.md
   - deploy/django/README.md
+  - ../research/09-finetune.md
+  - ../research/10-finetune-report.md
 ---
 
 # Сервис ионограмм (прототип)
@@ -61,14 +63,19 @@ echo "$PWD/.." > .venv/lib/python3.11/site-packages/ion_root.pth   # pyon и pyo
         ──► app.py: страница и API (FastAPI)
 ```
 
-Модель — веса статьи ПРИА (вариант с логарифмическим штрафом, первый прогон, 10 эпох:
-`local/runs_archive/round1/E1/lognorm/weights.pt`).
+Модели — по источнику входа (`ionsvc/config.py`: `MODELS`, `ROUTE`; `/api/health` показывает обе и маршруты):
+сырые данные Digisonde (RSF/SBF) — веса статьи ПРИА (логарифмический штраф, первый прогон, 10 эпох:
+`local/runs_archive/round1/E1/lognorm/weights.pt`); «Парус-А» и картинки (ИПГ, Lowell — Ion2Png и GIRO, DIAS) —
+дообученная сеть этапа E7 (`local/models/e7_u_lognorm_ep11.pt`, копия `runs/E7/u_lognorm/weights.pt`, эпоха 11;
+постановка — [../research/09-finetune.md](../research/09-finetune.md), отчёт — [../research/10-finetune-report.md](../research/10-finetune-report.md)).
 
 Качество ([docs/03-benchmarks.md](docs/03-benchmarks.md)): числа статьи воспроизводятся кодом сервиса
 поэлементно (0,063 МГц / 75,3 %; 0,060 / 68,7 %; онтология отбраковывает те же 36 из 1989 сцен, ARTIST — 0).
-Медиана |ΔfoF2| и доля грубых расхождений по входам: RSF — 0,04–0,07 МГц, 2 %; картинки Ion2Png/GIRO —
-0,065–0,105 МГц, 8–9 %; «Парус» и картинки ИПГ — 0,14–0,15 МГц, 23–31 % (провал в 2018–2019 гг.).
-Сеть обучена на RSF DPS-4: для картинок и «Паруса» нужна дообученная модель — следующий этап.
+Медиана |ΔfoF2| и доля грубых расхождений по входам до дообучения: RSF — 0,04–0,07 МГц, 2 %; картинки
+Ion2Png/GIRO — 0,065–0,105 МГц, 8–9 %; «Парус» и картинки ИПГ — 0,14–0,15 МГц, 23–31 % (провал в 2018–2019 гг.).
+После дообучения (E7, тестовые части по 2000 ионограмм, эталон того же сеанса): DIAS 0,058 МГц и 1,9 % грубых,
+«Парус» 2024–2025 0,064 и 5,0 %, ИПГ 0,075 и 10,2 %, картинки GIRO DB049 0,051 и 1,7 %, Ion2Png 0,045 и 2,2 %;
+новая станция (Иркутск, картинки GIRO) — 0,233 и 23,7 %, перенос туда не достигнут.
 
 API: `POST /api/analyze` (multipart `files`), `GET /api/result/<id>` и `<id>.png`, `GET /api/recent`,
 `GET /api/health` (модель, устройство, версия онтологии, самопроверка 21/21, счётчик склеек `sameAs`).
