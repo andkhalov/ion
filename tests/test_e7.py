@@ -1,0 +1,72 @@
+"""Тесты этапа E7 (research/09-finetune.md): pyon.parus, pyon.pictures, наборы данных pyon.loader.
+
+Данные — на сервере: data/parus/zips (архивы «Паруса»), образцы Щирого (Ion2Png, DIAS); нет данных — пропуск.
+"""
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from pyon import canon, parus, pictures
+
+ROOT = Path(__file__).resolve().parent.parent
+ZIP = ROOT / "data/parus/zips/2025.zip"
+ION2PNG = ROOT / "data/RSF-samples-w-img-n-sao-n-dft/image/JI91J_2022001000000_IO.PNG"
+DIAS = ROOT / "data/SBF-samples-w-img-n-sao/image/RO041_2022001000000_IO.PNG"
+
+
+def _im(p):
+    from PIL import Image
+    return np.asarray(Image.open(p).convert("RGB"))
+
+
+def test_densify_closes_gaps():
+    f, h = parus.densify(np.array([1.2, 1.5, 1.9]), np.array([300.0, 320.0, 400.0]))
+    assert f[0] == pytest.approx(1.2) and f[-1] == pytest.approx(1.9, abs=0.02) and np.all(np.diff(f) > 0)
+    assert np.interp(1.7, f, h) == pytest.approx(360.0, abs=1.0)
+
+
+@pytest.mark.skipif(not ZIP.exists(), reason="нет data/parus/zips/2025.zip")
+def test_parus_session_labels():
+    zr = parus.ZipReader(ZIP.parent)
+    s = zr.session("2025.zip", "479331", "F2o")
+    ion = parus.parse_bin(s["bin"])
+    assert ion.consumed == ion.size
+    sc_text = s["scaled"].decode()
+    prof = parus.profile_from_sc(sc_text)
+    assert prof is not None and abs(np.max(prof[0]) - 2.58) < 0.01            # fp max ≈ foF2 «Паруса» 2,57
+    sao = parus.pseudo_sao(s["traces"], parus.parse_scaled(sc_text), prof)
+    y = canon.masks_from_sao(sao)
+    cols = np.flatnonzero((y == canon.CLASSES.index("F2")).any(0))
+    assert len(cols) >= 10 and np.all(np.diff(cols) == 1)                    # след сплошной (уплотнён)
+
+
+@pytest.mark.skipif(not ION2PNG.exists(), reason="нет образца Ion2Png")
+def test_lowell_decode_and_axis_cache():
+    im = _im(ION2PNG)
+    pictures._AXES_CACHE.clear()
+    x, pts, meta = pictures.decode(im)
+    assert meta["layout"] == "lowell" and meta["labels"]["f"] == 12 and abs(meta["f_range"][0] - 1.0) < 0.05
+    assert len(pictures._AXES_CACHE) == 1 and x[0].any() and x[1].any()
+    x2, _, _ = pictures.decode(im)                                           # вторая — из кэша шкал, то же
+    assert np.array_equal(x, x2)
+
+
+@pytest.mark.skipif(not DIAS.exists(), reason="нет образца DIAS")
+def test_dias_layout():
+    x, pts, meta = pictures.decode(_im(DIAS))
+    assert meta["layout"] == "dias" and abs(meta["h_range"][1] - 650) < 10 and meta["fit_residual"]["h_km"] < 3
+
+
+def test_unknown_layout():
+    assert pictures.detect(np.full((200, 300, 3), 255, np.uint8)) is None
+
+
+@pytest.mark.skipif(not ZIP.exists(), reason="нет архивов «Паруса»")
+def test_parus_dataset_shapes():
+    import pandas as pd
+    from pyon import loader as L
+    ds = L.ParusDataset(pd.DataFrame({"zip": ["2025.zip"], "id": ["479331"], "traces": ["F2o"]}), train=True)
+    x, y, p, r = ds[0]
+    assert tuple(x.shape) == (2, canon.NH, canon.NF) and tuple(y.shape) == (canon.NH, canon.NF)
+    assert tuple(p.shape) == (canon.NH,) and r.shape[0] == len(L.REF_CHARS) and abs(float(r[0]) - 2.57) < 1e-6
