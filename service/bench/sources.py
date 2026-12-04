@@ -298,10 +298,10 @@ def main():
     with get_context("spawn").Pool(a.procs, initializer=_init) as pool:
         for name in ("noaa_png", "giro_png"):
             if name in only:
-                res[name] = noaa_like(eng, pool, name, values=(lowell.ECHO_VALUE, 120, 80, 50))
+                res[name] = noaa_like(eng, pool, name, values=tuple(dict.fromkeys((lowell.ECHO_VALUE, 120, 80, 50))))
                 dump(name)
         if "parus" in only:
-            res["parus"], pc = parus_eval(eng, pool)
+            res["parus"], pc = parus_eval(eng, pool, offsets=(parus.OFFSET_DB,))   # рабочее смещение (калибровка 2026-12-03)
             dump("parus")
             res["ipg_png"] = ipg_eval(eng, pool, pc or {})
             dump("ipg_png")
