@@ -1,19 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-finetune_test.py — итоговая оценка E7 (research/09-finetune.md §3, §5): «до» (сеть статьи) и «после»
+finetune_test.py — итоговая оценка E7 (research/09-finetune.md §1, §5): «до» (сеть статьи) и «после»
 (дообученная) на одних и тех же ионограммах тестовых частей; онтологический контур на подвыборке сцен.
 
 Наборы: тестовые части источников (pyon.corpus7; до n_test на часть, зерно 0), RSF — проверочная выборка
 статьи (4000) и отложенный период JR055-2020 (3699 из 5309, сутки без обучения), «Парус» — по годам и против
 ARTIST MO155 на совмещённых сеансах (±7 мин) тестовой части режима 2018–2019.
 Меры: медиана |ΔfoF2| (95 % бутстреп по суткам, 2000 повторов, зерно 0), доля в допуске РД, доля грубых,
-медиана |Δh′F|, IoU F2, доля без foF2 при наличии эталона; контур — доля отбракованных сцен (pyon.gates,
-формы pyshacl; совпадение с GraphDB-путём сервиса — 21/21 и 1989/1989).
-Вывод: runs/<этап>/<прогон>/test.json и таблица в TensorBoard (text/test).
+медиана |Δh′F|, IoU F2, доля без foF2 при наличии эталона; парная разность «после − до» на одних и тех же
+ионограммах (медиана |ΔfoF2| и доля грубых, бутстреп по суткам); контур — доля отбракованных сцен (pyon.gates,
+формы pyshacl; совпадение с GraphDB-путём сервиса — 21/21 и 1989/1989) и число нарушений по формам.
+Вывод: runs/<этап>/<прогон>/test.json, test_values.npz (значения по ионограммам: эталон, обе сети, флаги
+контура, сутки) и таблица в TensorBoard (test/table). cfg.limit > 0 — пробный режим: наборы усечены до cfg.limit.
 """
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -41,41 +44,100 @@ def load(weights: Path, dev):
     return net
 
 
+def _gyro(meta: pd.DataFrame) -> np.ndarray:
+    g = meta["gyro"] if "gyro" in meta else pd.Series(np.nan, index=meta.index)
+    return pd.to_numeric(g, errors="coerce").fillna(1.3).to_numpy()
+
+
+def _days(meta: pd.DataFrame) -> np.ndarray:
+    return (meta.station.astype(str) + "|" + pd.to_datetime(meta.time).dt.strftime("%Y-%m-%d")).to_numpy()
+
+
+def _gross(d, ref):
+    return d > np.maximum(0.5, 0.05 * ref)
+
+
+_SHAPE = re.compile(r"^\s*([A-ZА-Я]{1,3}\d+[a-z]?)\b")
+
+
+def _shape_code(msg) -> str:
+    """Код формы из сообщения о нарушении («S4: нарушена …» → S4); без кода — текст без IRI сцены."""
+    m = _SHAPE.match(str(msg))
+    return m.group(1) if m else re.sub(r"http\S+", "", str(msg))[:80].strip()
+
+
+def _day_index(clusters: np.ndarray) -> list:
+    u, inv = np.unique(clusters, return_inverse=True)
+    return [np.flatnonzero(inv == k) for k in range(len(u))]
+
+
 def boot_ci(d: np.ndarray, clusters: np.ndarray, seed: int = 0):
     ok = np.isfinite(d)
     d, cl = d[ok], clusters[ok]
     if len(d) < 5:
         return [np.nan, np.nan]
-    u, inv = np.unique(cl, return_inverse=True)
-    groups = [d[inv == k] for k in range(len(u))]
-    rng = np.random.default_rng(seed)
-    meds = [np.median(np.concatenate([groups[j] for j in rng.integers(0, len(groups), len(groups))])) for _ in range(N_BOOT)]
+    idx, rng = _day_index(cl), np.random.default_rng(seed)
+    meds = [np.median(d[np.concatenate([idx[j] for j in rng.integers(0, len(idx), len(idx))])]) for _ in range(N_BOOT)]
     return [float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5))]
 
 
-def measures(pm, prof, Y, R, meta) -> tuple[dict, np.ndarray]:
-    gy = pd.to_numeric(meta.get("gyro", pd.Series(np.nan, index=meta.index)), errors="coerce").fillna(1.3).to_numpy()
+def paired_delta(da: np.ndarray, db: np.ndarray, ref: np.ndarray, clusters: np.ndarray, seed: int = 0) -> dict:
+    """Вариант b минус вариант a на одних и тех же ионограммах (где обе сети дали foF2): разность медиан |ΔfoF2|
+    и долей грубых; 95 % бутстреп по суткам (сутки — блок, внутри суток ионограммы зависимы)."""
+    ok = np.isfinite(da) & np.isfinite(db) & np.isfinite(ref)
+    da, db, ref, cl = da[ok], db[ok], ref[ok], clusters[ok]
+    if len(da) < 5:
+        return {"n": int(len(da)), "d_med": np.nan, "d_med_ci": [np.nan, np.nan], "d_gross": np.nan, "d_gross_ci": [np.nan, np.nan]}
+    ga, gb = _gross(da, ref), _gross(db, ref)
+    idx, rng = _day_index(cl), np.random.default_rng(seed)
+    bm, bg = [], []
+    for _ in range(N_BOOT):
+        t = np.concatenate([idx[j] for j in rng.integers(0, len(idx), len(idx))])
+        bm.append(np.median(db[t]) - np.median(da[t])); bg.append(gb[t].mean() - ga[t].mean())
+    return {"n": int(len(da)), "n_days": len(idx), "d_med": float(np.median(db) - np.median(da)),
+            "d_med_ci": [float(np.percentile(bm, 2.5)), float(np.percentile(bm, 97.5))],
+            "d_gross": float(gb.mean() - ga.mean()), "d_gross_ci": [float(np.percentile(bg, 2.5)), float(np.percentile(bg, 97.5))]}
+
+
+def measures(pm, prof, Y, fr, hr, meta, days) -> tuple[dict, np.ndarray, np.ndarray]:
+    gy = _gyro(meta)
     rows = [scaler.scale_vertical(pm[k], T.masked_profile(prof, k), f_b=float(gy[k]), hm_f2=T.hm_of(prof, k)) for k in range(len(pm))]
-    f = np.array([r.get("foF2", np.nan) for r in rows]); hF = np.array([r.get("hF", np.nan) for r in rows])
-    fr, hr = R[:, L.REF_CHARS.index("foF2")].astype(float), R[:, L.REF_CHARS.index("hF")].astype(float)
+    f = np.array([r.get("foF2", np.nan) for r in rows], float)
+    hF = np.array([r.get("hF", np.nan) for r in rows], float)
     d = np.abs(f - fr); ok = np.isfinite(d)
-    days = (meta.station.astype(str) + "|" + pd.to_datetime(meta.time).dt.strftime("%Y-%m-%d")).to_numpy()
     out = {"n": int(len(pm)), "n_pairs": int(ok.sum()), "missing": int((np.isfinite(fr) & ~np.isfinite(f)).sum()),
            "foF2_med": float(np.median(d[ok])) if ok.any() else np.nan, "foF2_ci": boot_ci(d, days),
            "rd_share": float(np.mean(d[ok] <= np.maximum(0.1, 0.02 * fr[ok]))) if ok.any() else np.nan,
-           "gross_share": float(np.mean(d[ok] > np.maximum(0.5, 0.05 * fr[ok]))) if ok.any() else np.nan,
+           "gross_share": float(np.mean(_gross(d[ok], fr[ok]))) if ok.any() else np.nan,
            "hF_med": float(np.nanmedian(np.abs(hF - hr))) if np.isfinite(hF - hr).any() else np.nan,
            "IoU_F2": T.segmentation_metrics(pm, Y)["IoU_F2"]}
-    return out, f
+    return out, f, hF
 
 
-def gate_share(pm, meta, n: int, procs: int, vocab) -> dict:
+def by_year(meta: pd.DataFrame, f: np.ndarray, fr: np.ndarray) -> dict:
+    yr = pd.to_datetime(meta.time).dt.year.to_numpy()
+    d = np.abs(f - fr)
+    out = {}
+    for y in np.unique(yr):
+        s = (yr == y) & np.isfinite(d)
+        if s.any():
+            out[int(y)] = {"n": int(s.sum()), "foF2_med": float(np.median(d[s])), "gross": float(np.mean(_gross(d[s], fr[s])))}
+    return out
+
+
+def gate_share(pm, meta, n: int, procs: int, vocab) -> tuple[dict, np.ndarray]:
     k = min(n, len(pm))
     if not k:
-        return {}
-    gy = pd.to_numeric(meta.get("gyro", pd.Series(np.nan, index=meta.index)), errors="coerce").fillna(1.3).to_numpy()[:k]
-    rate, viol = gates.gate_rate(pm[:k], gates.vertical_scene, vocab, prefix="t", procs=procs, gyros=gy)
-    return {"gate_n": k, "gate_rejected": int(sum(viol)), "gate_share": float(rate)}
+        return {}, np.zeros(0, np.int8)
+    rate, viol, det = gates.gate_rate(pm[:k], gates.vertical_scene, vocab, prefix="t", procs=procs,
+                                      gyros=_gyro(meta)[:k], with_details=True)
+    shapes = {}
+    for d in det:
+        for sh in (d or ()):
+            code = _shape_code(sh)
+            shapes[code] = shapes.get(code, 0) + 1
+    return ({"gate_n": k, "gate_rejected": int(sum(viol)), "gate_share": float(rate), "gate_shapes": shapes},
+            np.asarray(viol, np.int8))
 
 
 def colocated(meta: pd.DataFrame, f_parus_label: np.ndarray, f_net: dict, refs: list, tol_s: int = 420) -> dict:
@@ -83,7 +145,7 @@ def colocated(meta: pd.DataFrame, f_parus_label: np.ndarray, f_net: dict, refs: 
     «Паруса» и сама разметка «Паруса» — против одного эталона (Крашенинников и Лещенко 2021 — та же площадка, 2018)."""
     from pyon import digi_formats as dfm
     mo = pd.concat([d.loc[d.station == "MO155", ["time", "sao"]] for d in refs]).drop_duplicates("sao")
-    if not len(mo):
+    if len(mo) < 2:
         return {"n_matched": 0}
     mo["t"] = pd.to_datetime(mo.time)
     mo = mo.sort_values("t")
@@ -102,7 +164,7 @@ def colocated(meta: pd.DataFrame, f_parus_label: np.ndarray, f_net: dict, refs: 
     for tag, f in [("parus_label", f_parus_label)] + [(f"net_{t}", v) for t, v in f_net.items()]:
         d = np.abs(np.asarray(f, float) - art); good = np.isfinite(d)
         out[tag] = {"n": int(good.sum()), "foF2_med": float(np.median(d[good])) if good.any() else np.nan,
-                    "gross": float(np.mean(d[good] > np.maximum(0.5, 0.05 * art[good]))) if good.any() else np.nan}
+                    "gross": float(np.mean(_gross(d[good], art[good]))) if good.any() else np.nan}
     return out
 
 
@@ -127,7 +189,6 @@ def test_sets(mf: dict, n_test: int, seed: int) -> dict:
 
 
 def run_test(cfg, n_test: int = 2000, gate_n: int = 300, procs: int = 6) -> dict:
-    """cfg.limit > 0 — пробный режим (dry): каждый набор усечён до cfg.limit строк."""
     dev = torch.device(cfg.device if torch.cuda.is_available() else "cpu")
     rundir = ROOT / "runs" / cfg.stage / cfg.run
     nets = {"start": load(ROOT / cfg.init, dev), "e7": load(rundir / "weights.pt", dev)}
@@ -137,42 +198,48 @@ def run_test(cfg, n_test: int = 2000, gate_n: int = 300, procs: int = 6) -> dict
         sets = {k: (s_, m_.head(cfg.limit).reset_index(drop=True)) for k, (s_, m_) in sets.items()}
         gate_n = min(gate_n, cfg.limit)
     vocab = vd.load_vocabulary()
-    res, t0 = {"run": f"{cfg.stage}/{cfg.run}", "n_test": n_test, "limit": cfg.limit, "sets": {}}, time.time()
+    res, vals, t0 = {"run": f"{cfg.stage}/{cfg.run}", "n_test": n_test, "limit": cfg.limit, "sets": {}}, {}, time.time()
     for name, (src, meta) in sets.items():
         data = F.decode(F.dataset(src, meta, False, cfg), cfg.workers)
         if data is None:
             continue
         X, Y, P, R = data
-        entry = {}
+        Rn = R.numpy()
+        fr = Rn[:, L.REF_CHARS.index("foF2")].astype(float)
+        hr = Rn[:, L.REF_CHARS.index("hF")].astype(float)
+        days, key = _days(meta), name.replace(":", "__")
+        vals |= {f"{key}__ref_foF2": fr, f"{key}__ref_hF": hr, f"{key}__day": days.astype(str),
+                 f"{key}__time": pd.to_datetime(meta.time).dt.strftime("%Y-%m-%dT%H:%M:%S").to_numpy().astype(str)}
+        entry, fs = {}, {}
         for tag, net in nets.items():
             pm, _, prof = T.predict(net, X, dev, profile=True)
-            m, f = measures(pm, prof, Y.numpy(), R.numpy(), meta)
-            m.update(gate_share(pm, meta, gate_n, procs, vocab))
-            m["_f"] = f
-            entry[tag] = m
+            m, f, hF = measures(pm, prof, Y.numpy(), fr, hr, meta, days)
+            g, viol = gate_share(pm, meta, gate_n, procs, vocab)
+            m.update(g)
             if src == "parus":
-                yr = pd.to_datetime(meta.time).dt.year.to_numpy()
-                fr = R.numpy()[:, 0].astype(float)
-                d = np.abs(f - fr)
-                entry[tag]["by_year"] = {int(y): {"n": int(np.isfinite(d[yr == y]).sum()), "foF2_med": float(np.nanmedian(d[yr == y])),
-                                                  "gross": float(np.nanmean(d[yr == y] > np.maximum(0.5, 0.05 * fr[yr == y])))}
-                                         for y in np.unique(yr) if np.isfinite(d[yr == y]).any()}
+                m["by_year"] = by_year(meta, f, fr)
+            entry[tag], fs[tag] = m, f
+            vals |= {f"{key}__{tag}_foF2": f, f"{key}__{tag}_hF": hF, f"{key}__{tag}_gate": viol}
+        entry["paired"] = paired_delta(np.abs(fs["start"] - fr), np.abs(fs["e7"] - fr), fr, days)
         if name == "parus:test_regime":
-            entry["colocated"] = colocated(meta, R.numpy()[:, 0].astype(float), {t: entry[t]["_f"] for t in nets},
-                                           [mf[k] for k in ("giro", "dias") if k in mf])
-        for t in nets:
-            entry[t].pop("_f", None)
+            entry["colocated"] = colocated(meta, fr, fs, [mf[k] for k in ("giro", "dias") if k in mf])
         res["sets"][name] = entry
-        print(f"  {name:22s} N {entry['e7']['n_pairs']:5d} | до: {entry['start']['foF2_med']:.3f} МГц, грубых {entry['start']['gross_share']:.1%}, "
-              f"контур {entry['start'].get('gate_share', np.nan):.1%} | после: {entry['e7']['foF2_med']:.3f} {entry['e7']['foF2_ci']}, "
-              f"грубых {entry['e7']['gross_share']:.1%}, контур {entry['e7'].get('gate_share', np.nan):.1%} ({time.time() - t0:.0f} с)", flush=True)
+        a, b, p_ = entry["start"], entry["e7"], entry["paired"]
+        print(f"  {name:22s} N {b['n_pairs']:5d} | до: {a['foF2_med']:.3f} МГц, грубых {a['gross_share']:.1%}, контур "
+              f"{a.get('gate_share', np.nan):.1%} | после: {b['foF2_med']:.3f}, грубых {b['gross_share']:.1%}, контур "
+              f"{b.get('gate_share', np.nan):.1%} | после − до: {p_['d_med']:+.3f} [{p_['d_med_ci'][0]:+.3f}; {p_['d_med_ci'][1]:+.3f}] "
+              f"({time.time() - t0:.0f} с)", flush=True)
+    rundir.mkdir(parents=True, exist_ok=True)
     (rundir / "test.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    np.savez_compressed(rundir / "test_values.npz", **vals)
     log = tblog.TBLog(rundir / "test_tb")
-    lines = ["| набор | N | до: \\|ΔfoF2\\| | до: грубых | после: \\|ΔfoF2\\| [95 %] | после: грубых | в допуске РД | контур до/после |", "|---|---|---|---|---|---|---|---|"]
+    lines = ["| набор | N | до: \\|ΔfoF2\\| | до: грубых | после: \\|ΔfoF2\\| [95 %] | после: грубых | после − до [95 %] | контур до/после |",
+             "|---|---|---|---|---|---|---|---|"]
     for name, e in res["sets"].items():
-        a, b = e["start"], e["e7"]
-        lines.append(f"| {name} | {b['n_pairs']} | {a['foF2_med']:.3f} | {a['gross_share']:.1%} | {b['foF2_med']:.3f} {b['foF2_ci']} | "
-                     f"{b['gross_share']:.1%} | {b['rd_share']:.1%} | {a.get('gate_share', np.nan):.1%} / {b.get('gate_share', np.nan):.1%} |")
+        a, b, p_ = e["start"], e["e7"], e["paired"]
+        lines.append(f"| {name} | {b['n_pairs']} | {a['foF2_med']:.3f} | {a['gross_share']:.1%} | {b['foF2_med']:.3f} "
+                     f"[{b['foF2_ci'][0]:.3f}; {b['foF2_ci'][1]:.3f}] | {b['gross_share']:.1%} | {p_['d_med']:+.3f} "
+                     f"[{p_['d_med_ci'][0]:+.3f}; {p_['d_med_ci'][1]:+.3f}] | {a.get('gate_share', np.nan):.1%} / {b.get('gate_share', np.nan):.1%} |")
     log.text("test/table", "\n".join(lines), 0); log.close()
     print("→", rundir / "test.json")
     return res
