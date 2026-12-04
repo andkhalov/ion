@@ -222,3 +222,111 @@ def throughput(dl, n_batches: int = 20) -> float:
         b = next(it)
         n += len(b[0])
     return n / (time.time() - t0)
+
+
+# ============================================================================ E7: картинки и «Парус-А»
+# research/09-finetune.md §2, §4. Каждый набор отдаёт (x uint8 [2,NH,NF], y int8 [NH,NF], p float32 [NH],
+# r float32 [len(REF_CHARS)]) — r: эталонные характеристики того же сеанса (ARTIST из SAO или «Парус»),
+# NaN, где нет. Ошибка чтения → пустой образец (как VerticalDataset), r — NaN.
+REF_CHARS = ["foF2", "foF1", "foE", "foEs", "fmin", "fxI", "hF", "hF2", "hE", "hEs", "hmF2", "MUF3000"]
+_SAO_KEYS = {"foF2": "foF2", "foF1": "foF1", "foE": "foE", "foEs": "foEs", "fmin": "fmin", "fxI": "fxI", "hF": "hF",
+             "hF2": "hF2", "hE": "hE", "hEs": "hEs", "hmF2": "hmF2", "MUF3000": "MUF3000F2"}
+E7_RAW = ROOT / "data/e7/raw"
+
+
+def _empty():
+    return (np.zeros((2, canon.NH, canon.NF), np.uint8), np.zeros((canon.NH, canon.NF), np.int8),
+            np.full(canon.NH, np.nan, np.float32), np.full(len(REF_CHARS), np.nan, np.float32))
+
+
+def ref_from_sao(sao: dict) -> np.ndarray:
+    sc = sao.get("scaled")
+    return np.array([float(sc.get(_SAO_KEYS[c], np.nan)) if sc is not None else np.nan for c in REF_CHARS], np.float32)
+
+
+def ref_from_parus(sc: dict) -> np.ndarray:
+    return np.array([float(sc.get(c, np.nan)) for c in REF_CHARS], np.float32)
+
+
+def _rng(i: int):
+    """Аугментации: генератор от зерна воркера (меняется по эпохам вместе с base_seed DataLoader) и индекса."""
+    return np.random.default_rng((torch.initial_seed() % 2 ** 31, int(i)))
+
+
+def _out(x, y, p, r):
+    return (torch.from_numpy(np.ascontiguousarray(x, np.uint8)), torch.from_numpy(np.ascontiguousarray(y, np.int8)),
+            torch.from_numpy(np.asarray(p, np.float32)), torch.from_numpy(np.asarray(r, np.float32)))
+
+
+class PictureDataset(Dataset):
+    """Картинка (GIRO DIDBase, Ion2Png, DIAS) ↔ SAO NOAA того же сеанса (pyon.corpus7)."""
+
+    def __init__(self, df: pd.DataFrame, train: bool = False, echo=(30, 80), echo_eval: int = 50):
+        self.img, self.sao = df["img"].to_numpy(), df["sao"].to_numpy()
+        self.train, self.echo, self.echo_eval = train, echo, echo_eval
+
+    def __len__(self):
+        return len(self.img)
+
+    def __getitem__(self, i: int):
+        from PIL import Image
+        from pyon import pictures
+        try:
+            im = np.asarray(Image.open(E7_RAW / self.img[i]).convert("RGB"))
+            v = int(_rng(i).integers(self.echo[0], self.echo[1] + 1)) if self.train else self.echo_eval
+            x = pictures.decode(im, echo_value=v)[0]
+            sao = dfm.read_sao(E7_RAW / self.sao[i])
+            return _out(x, canon.masks_from_sao(sao), canon.profile_from_sao(sao), ref_from_sao(sao))
+        except Exception:
+            return _out(*_empty())
+
+
+class ParusDataset(Dataset):
+    """«Парус-А»: сырьё (.bin из годового zip) или картинка ИПГ того же сеанса ↔ разметка «Паруса»
+    (псевдо-SAO из следов, Es и профиль из _sc.csv — pyon.parus)."""
+
+    def __init__(self, df: pd.DataFrame, picture: bool = False, train: bool = False, jitter_db: float = 6.0,
+                 zips: Path = ROOT / "data/parus/zips"):
+        self.zip, self.id = df["zip"].to_numpy(), df["id"].astype(str).to_numpy()
+        self.traces = (df["traces"].fillna("").to_numpy() if "traces" in df else np.array(["F2o|F1o|Eo"] * len(df)))
+        self.img = df["img"].to_numpy() if picture else None
+        self.picture, self.train, self.jitter, self.zips, self._zr = picture, train, jitter_db, zips, None
+
+    def __len__(self):
+        return len(self.zip)
+
+    def __getitem__(self, i: int):
+        from pyon import parus
+        try:
+            if self._zr is None:
+                self._zr = parus.ZipReader(self.zips)                     # своя копия в каждом воркере
+            s = self._zr.session(self.zip[i], self.id[i], self.traces[i] or "F2o|F1o|Eo")
+            off = parus.OFFSET_DB + (float(_rng(i).uniform(-self.jitter, self.jitter)) if self.train else 0.0)
+            if self.picture:
+                from PIL import Image
+                from pyon import pictures
+                x = pictures.decode(np.asarray(Image.open(E7_RAW / self.img[i]).convert("RGB")), "ipg", offset_db=off)[0]
+            else:
+                x = parus.to_canon(parus.parse_bin(s["bin"]), offset_db=off)
+            sc_text = s["scaled"].decode("utf-8", "replace") if s["scaled"] else ""
+            sc = parus.parse_scaled(sc_text) if sc_text else {}
+            sao = parus.pseudo_sao(s["traces"], sc, parus.profile_from_sc(sc_text) if sc_text else None)
+            return _out(x, canon.masks_from_sao(sao), canon.profile_from_sao(sao), ref_from_parus(sc))
+        except Exception:
+            return _out(*_empty())
+
+
+class RsfRefDataset(Dataset):
+    """Повтор RSF/SBF статьи (VerticalDataset) + эталон ARTIST из колонок манифеста."""
+
+    def __init__(self, df: pd.DataFrame):
+        self.base = VerticalDataset(df)
+        self.r = np.stack([pd.to_numeric(df[_SAO_KEYS[c] if _SAO_KEYS[c] in df else c], errors="coerce").to_numpy(np.float32)
+                           if (_SAO_KEYS[c] in df or c in df) else np.full(len(df), np.nan, np.float32) for c in REF_CHARS], 1)
+
+    def __len__(self):
+        return len(self.base)
+
+    def __getitem__(self, i: int):
+        x, y, p = self.base[i]
+        return x, y, p, torch.from_numpy(self.r[i])

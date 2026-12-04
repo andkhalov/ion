@@ -168,6 +168,16 @@ def cmd_pairs():
     _write(pairs_ipg(con, ses), E7 / "pairs_ipg.csv")
 
 
+def _sizes(paths: list[str]) -> dict:
+    """Размеры файлов по описи хранилища (для проверки целостности загрузки)."""
+    con, out = _con(), {}
+    for k in range(0, len(paths), 900):
+        part = paths[k:k + 900]
+        q = "SELECT path, size FROM files WHERE path IN (%s)" % ",".join("?" * len(part))
+        out.update(dict(con.execute(q, part).fetchall()))
+    return out
+
+
 def cmd_download(sources, par: int, chunk: int):
     from pyon import store
     for src in sources:
@@ -177,15 +187,27 @@ def cmd_download(sources, par: int, chunk: int):
         df = pd.read_csv(f, low_memory=False)
         cols = [c for c in ("img", "sao") if c in df]
         want = sorted({p for c in cols for p in df[c].dropna()})
-        todo = [p for p in want if not (RAW / p).exists()]
-        print(f"[{src}] нужно {len(want)}, нет на диске {len(todo)}", flush=True)
-        t0, done, nb = time.time(), 0, 0
+        sizes = _sizes(want)
+        todo = [p for p in want if not (RAW / p).exists() or (RAW / p).stat().st_size != sizes.get(p, -1)]
+        print(f"[{src}] нужно {len(want)}, нет или не того размера {len(todo)}", flush=True)
+        t0, done, nb, failed = time.time(), 0, 0, []
         parts = [todo[k:k + chunk] for k in range(0, len(todo), chunk)]
+
+        def job(ps):
+            for attempt in range(5):
+                try:
+                    return store.bundle_to_dir(ps, RAW)
+                except Exception as e:                       # обрыв потока / перегрузка даталоадера
+                    print(f"[{src}] пакет {ps[0]}…: попытка {attempt + 1}: {type(e).__name__}: {str(e)[:120]}", flush=True)
+                    time.sleep(10 * (attempt + 1))
+            failed.append(ps[0])
+            return 0, 0
         with ThreadPoolExecutor(par) as ex:
-            for n, b in ex.map(lambda ps: store.bundle_to_dir(ps, RAW), parts):
+            for n, b in ex.map(job, parts):
                 done += n; nb += b
                 dt = time.time() - t0
                 print(f"[{src}] {done}/{len(todo)} файлов, {nb / 1e9:.2f} ГБ, {done / max(dt, 1):.0f} ф/с, {nb / 1e6 / max(dt, 1):.1f} МБ/с", flush=True)
+        print(f"[{src}] готово; пакетов с отказом после 5 попыток: {len(failed)}", flush=True)
 
 
 # ----------------------------------------------------------------------------- манифесты и разбиение §3
@@ -248,16 +270,18 @@ def cmd_manifest():
             for col in ("Ap", "Kp_max"):
                 df[col] = df.date.map(geo[col])
             df["disturbed"] = ((df.Ap >= AP_STORM) | (df.Kp_max >= KP_STORM)).astype(int)
-        if src == "giro":
-            df["split"] = _last_days_to_val(df, ["station"])
-            df.loc[df.station == GIRO_TEST_STATION, "split"] = "test_station"
-            df.loc[(df.station == "DB049") & (df.year == 2016), "split"] = "test"
-        elif src == "ion2png":
-            df["split"] = _last_days_to_val(df, ["year"])
-            df.loc[df.year.isin([2015, 2016]), "split"] = "test"
-        elif src == "dias":
-            df["split"] = _last_days_to_val(df, ["station"])
-            df.loc[df.year >= 2018, "split"] = "test"
+        if src in ("giro", "ion2png", "dias"):                             # сначала тест, затем проверка из остатка
+            test = pd.Series("", index=df.index)
+            if src == "giro":
+                test[df.station == GIRO_TEST_STATION] = "test_station"
+                test[(df.station == "DB049") & (df.year == 2016)] = "test"
+            elif src == "ion2png":
+                test[df.year.isin([2015, 2016])] = "test"
+            else:
+                test[df.year >= 2018] = "test"
+            rest = df[test == ""]
+            df["split"] = test
+            df.loc[rest.index, "split"] = _last_days_to_val(rest, ["station"] if src != "ion2png" else ["year"])
         else:                                                                # parus, ipg
             df["split"] = "train"
             df.loc[df.year == 2023, "split"] = "val"
