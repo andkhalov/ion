@@ -26,12 +26,6 @@ NAMES = [  # (шаблон имени, разбор → (станция, datetim
                                                                           minutes=int(m.group(5)), seconds=int(m.group(6))))),  # NOAA
 ]
 SOURCE = {"ipg": "КАРТИНКА-ИПГ", "lowell": "КАРТИНКА-LOWELL", "dias": "КАРТИНКА-DIAS"}
-QUALITY = {
-    "ipg": "точность по картинке ИПГ: медиана |ΔfoF2| 0,15 МГц, грубых 31 % против разметки «Паруса» (бенчмарк 2020–2025; у RSF 2 %)",
-    "lowell": "точность по картинке Lowell: медиана |ΔfoF2| 0,065–0,105 МГц, грубых 8–9 % против ARTIST "
-              "(у RSF того же сеанса 0,04–0,07 и 2 %; docs/03-benchmarks.md)",
-    "dias": "картинка DIAS: точность сети без дообучения не измерялась (этап E7, research/09-finetune.md)",
-}
 
 
 def parse_name(name: str):
@@ -74,5 +68,4 @@ def load(name: str, data: bytes):
         s.notes.append(f"вход восстановлен с картинки {layout}: оси {meta['f_range'][0]:.2f}–{meta['f_range'][1]:.2f} МГц × "
                        f"{meta['h_range'][0]:.0f}–{meta['h_range'][1]:.0f} км (подписей {meta['labels']['f']} + {meta['labels']['h']}); "
                        "амплитуды на картинке нет — эхо одной яркости")
-    s.notes.append(QUALITY[layout])
     return s

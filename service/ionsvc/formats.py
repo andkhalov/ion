@@ -206,8 +206,6 @@ def parus_sounding(items: dict[str, Item]) -> Sounding:
                  notes=notes, files=[i.name for i in items.values()])
     if st.get("gyro"):
         s.gyro, s.gyro_src = st["gyro"], f"станция {st.get('ursi', code)} (медиана SAO корпуса)"
-    s.notes.append("точность на «Парусе» ниже, чем на RSF: сеть обучена на DPS-4; бенчмарк 2019–2025 — медиана "
-                   "|ΔfoF2| 0,14 МГц, грубых 23 % (у RSF 2 %); в 2018–2019 гг. — провалы (docs/03-benchmarks.md)")
     if "parus_scaled" in items:
         s.reference = parus.parse_scaled(items["parus_scaled"].data.decode("utf-8", "replace"))
         s.reference_name = "Парус-А (автоскейлинг ИПГ)"
@@ -243,8 +241,17 @@ def soundings(files: list[tuple[str, bytes]]) -> tuple[list[Sounding], list[str]
                 if "sao" in g:
                     ref, traces, gy, _, prof = sao_reference(g["sao"].data)
                     s.reference, s.reference_name, s.ref_traces, s.ref_profile = ref, "ARTIST (SAO)", traces, prof
+                    s.files.append(g["sao"].name)
                     if gy:
                         s.gyro, s.gyro_src = gy, "SAO, группа 1"
+                elif "parus_scaled" in g:                   # картинка ИПГ + разметка «Паруса» того же сеанса
+                    s.reference = parus.parse_scaled(g["parus_scaled"].data.decode("utf-8", "replace"))
+                    s.reference_name = "Парус-А (автоскейлинг ИПГ)"
+                    s.files.append(g["parus_scaled"].name)
+                    for k, tr in sorted(g.items()):
+                        if k.startswith("parus_trace:"):
+                            s.ref_traces[k.split(":", 1)[1]] = parus.parse_trace(tr.data)
+                            s.files.append(tr.name)
                 out.append(s)
             elif "mmm" in g or "16c" in g:
                 skipped.append(f"{stem}: формат {'MMM' if 'mmm' in g else '16C'} (Digisonde-256) распознан, "
