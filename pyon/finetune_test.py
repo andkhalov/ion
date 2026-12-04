@@ -78,11 +78,13 @@ def gate_share(pm, meta, n: int, procs: int, vocab) -> dict:
     return {"gate_n": k, "gate_rejected": int(sum(viol)), "gate_share": float(rate)}
 
 
-def colocated(meta: pd.DataFrame, f_parus_label: np.ndarray, f_net: dict, giro: pd.DataFrame, tol_s: int = 420) -> dict:
-    """«Парус» 34502 против ARTIST соседнего Digisonde MO155 (SAO из пар GIRO, ±7 мин): сеть на входе «Паруса»
-    и сама разметка «Паруса» — против одного эталона (Крашенинников и Лещенко 2021 — та же площадка, 2018)."""
+def colocated(meta: pd.DataFrame, f_parus_label: np.ndarray, f_net: dict, refs: list, tol_s: int = 420) -> dict:
+    """«Парус» 34502 против ARTIST соседнего Digisonde MO155 (SAO из пар GIRO и DIAS, ±7 мин): сеть на входе
+    «Паруса» и сама разметка «Паруса» — против одного эталона (Крашенинников и Лещенко 2021 — та же площадка, 2018)."""
     from pyon import digi_formats as dfm
-    mo = giro[giro.station == "MO155"].copy()
+    mo = pd.concat([d.loc[d.station == "MO155", ["time", "sao"]] for d in refs]).drop_duplicates("sao")
+    if not len(mo):
+        return {"n_matched": 0}
     mo["t"] = pd.to_datetime(mo.time)
     mo = mo.sort_values("t")
     ts = mo.t.to_numpy()
@@ -125,13 +127,17 @@ def test_sets(mf: dict, n_test: int, seed: int) -> dict:
 
 
 def run_test(cfg, n_test: int = 2000, gate_n: int = 300, procs: int = 6) -> dict:
+    """cfg.limit > 0 — пробный режим (dry): каждый набор усечён до cfg.limit строк."""
     dev = torch.device(cfg.device if torch.cuda.is_available() else "cpu")
     rundir = ROOT / "runs" / cfg.stage / cfg.run
     nets = {"start": load(ROOT / cfg.init, dev), "e7": load(rundir / "weights.pt", dev)}
     mf = F.manifests()
     sets = test_sets(mf, n_test, cfg.seed)
+    if cfg.limit:
+        sets = {k: (s_, m_.head(cfg.limit).reset_index(drop=True)) for k, (s_, m_) in sets.items()}
+        gate_n = min(gate_n, cfg.limit)
     vocab = vd.load_vocabulary()
-    res, t0 = {"run": f"{cfg.stage}/{cfg.run}", "n_test": n_test, "sets": {}}, time.time()
+    res, t0 = {"run": f"{cfg.stage}/{cfg.run}", "n_test": n_test, "limit": cfg.limit, "sets": {}}, time.time()
     for name, (src, meta) in sets.items():
         data = F.decode(F.dataset(src, meta, False, cfg), cfg.workers)
         if data is None:
@@ -151,8 +157,9 @@ def run_test(cfg, n_test: int = 2000, gate_n: int = 300, procs: int = 6) -> dict
                 entry[tag]["by_year"] = {int(y): {"n": int(np.isfinite(d[yr == y]).sum()), "foF2_med": float(np.nanmedian(d[yr == y])),
                                                   "gross": float(np.nanmean(d[yr == y] > np.maximum(0.5, 0.05 * fr[yr == y])))}
                                          for y in np.unique(yr) if np.isfinite(d[yr == y]).any()}
-        if name == "parus:test_regime" and "giro" in mf:
-            entry["colocated"] = colocated(meta, R.numpy()[:, 0].astype(float), {t: entry[t]["_f"] for t in nets}, mf["giro"])
+        if name == "parus:test_regime":
+            entry["colocated"] = colocated(meta, R.numpy()[:, 0].astype(float), {t: entry[t]["_f"] for t in nets},
+                                           [mf[k] for k in ("giro", "dias") if k in mf])
         for t in nets:
             entry[t].pop("_f", None)
         res["sets"][name] = entry
