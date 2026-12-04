@@ -56,9 +56,20 @@ def test_parus_full_parse_and_trace():
 
 
 def test_unknown_picture_is_reported():
-    png = config.ION / "data/SBF-samples-w-img-n-sao/image/RO041_2022001000000_IO.PNG"   # макет DIAS
+    import io
+    buf = io.BytesIO()
+    Image.new("RGB", (300, 200), "white").save(buf, "PNG")            # нет рамки графика — макет не распознан
     with pytest.raises(picture.Unsupported):
-        picture.load(png.name, png.read_bytes())
+        picture.load("blank.png", buf.getvalue())
+
+
+def test_dias_picture_axes():
+    """Макет DIAS (образец Рима): оси 1–17 МГц × ≈46–647 км по распознанным подписям."""
+    from pyon import pictures
+    im = np.asarray(Image.open(config.ION / "data/SBF-samples-w-img-n-sao/image/RO041_2022001000000_IO.PNG").convert("RGB"))
+    x, pts, meta = pictures.decode(im)
+    assert meta["layout"] == "dias" and meta["labels"]["f"] >= 15 and meta["labels"]["h"] >= 12
+    assert abs(meta["f_range"][0] - 1.0) < 0.1 and abs(meta["h_range"][1] - 650) < 10 and x[0].any() and x[1].any()
 
 
 @pytest.mark.integration
