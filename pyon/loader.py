@@ -248,9 +248,52 @@ def ref_from_parus(sc: dict) -> np.ndarray:
     return np.array([float(sc.get(c, np.nan)) for c in REF_CHARS], np.float32)
 
 
+_CALLS = [0]
+
+
 def _rng(i: int):
-    """Аугментации: генератор от зерна воркера (меняется по эпохам вместе с base_seed DataLoader) и индекса."""
-    return np.random.default_rng((torch.initial_seed() % 2 ** 31, int(i)))
+    """Аугментации: генератор от зерна воркера, индекса и счётчика вызовов в воркере — при постоянных
+    воркерах (кэши zip и шкал не теряются) аугментация образца всё равно меняется от эпохи к эпохе."""
+    _CALLS[0] += 1
+    return np.random.default_rng((torch.initial_seed() % 2 ** 31, int(i), _CALLS[0]))
+
+
+class BlockMixSampler(Sampler):
+    """Смесь источников ConcatDataset блоками подряд идущих индексов: на HDD чтение внутри блока почти
+    последовательное (файлы лежат в порядке манифеста — как в BlockShuffleSampler статьи). sizes — длины
+    источников по порядку, weights — доли в эпохе, n — образцов на эпоху, block — длина блока."""
+
+    def __init__(self, sizes, weights, n: int, block: int = 256, seed: int = 0):
+        self.sizes, self.n, self.block, self.seed, self.epoch = list(sizes), int(n), int(block), seed, 0
+        w = np.asarray(weights, float)
+        self.w = w / w.sum()
+        self.off = np.concatenate([[0], np.cumsum(self.sizes)[:-1]])
+
+    def set_epoch(self, epoch: int):
+        self.epoch = epoch
+
+    def _blocks(self):
+        rng = np.random.default_rng((self.seed, self.epoch))
+        out = []
+        for size, w, off in zip(self.sizes, self.w, self.off):
+            b = min(self.block, size)
+            nb = int(np.ceil(self.n * w / b))
+            for st in rng.integers(0, size - b + 1, nb):
+                out.append((int(off + st), b))
+        rng.shuffle(out)
+        return out
+
+    def __iter__(self):
+        k = 0
+        for st, b in self._blocks():
+            for j in range(st, st + b):
+                if k >= self.n:
+                    return
+                yield j
+                k += 1
+
+    def __len__(self):
+        return self.n
 
 
 def _out(x, y, p, r):

@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 import torch
 from torch import nn
-from torch.utils.data import ConcatDataset, DataLoader, WeightedRandomSampler
+from torch.utils.data import ConcatDataset, DataLoader
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -67,6 +67,7 @@ class FTConfig:
     echo_lo: int = 30
     echo_hi: int = 80
     jitter_db: float = 6.0
+    block: int = 256                         # длина блока подряд идущих образцов (BlockMixSampler)
     limit: int = 0                           # smoke: строк на источник (обучение)
     max_steps: int = 0
     dry: bool = False
@@ -210,10 +211,12 @@ def train(cfg: FTConfig) -> dict:
         weights.append(np.full(len(tr), mix[src] / len(tr)))
         counts[src] = len(tr)
     ds_train = ConcatDataset(parts)
-    sampler = WeightedRandomSampler(torch.as_tensor(np.concatenate(weights)), cfg.samples_per_epoch, replacement=True,
-                                    generator=torch.Generator().manual_seed(cfg.seed))
+    # блоки подряд идущих образцов (HDD: случайное чтение мелких файлов ≈ 100 мс/файл под нагрузкой)
+    sampler = L.BlockMixSampler([len(p_) for p_ in parts], [mix[s_] for s_ in counts], cfg.samples_per_epoch,
+                                block=cfg.block, seed=cfg.seed)
     dl = DataLoader(ds_train, batch_size=cfg.batch, sampler=sampler, num_workers=cfg.workers,
-                    prefetch_factor=4 if cfg.workers else None, pin_memory=dev.type == "cuda", drop_last=True)
+                    persistent_workers=cfg.workers > 0, prefetch_factor=4 if cfg.workers else None,
+                    pin_memory=dev.type == "cuda", drop_last=True)
     print(f"[{cfg.stage}/{cfg.run}] обучение: {counts}; эпоха {cfg.samples_per_epoch} обр.", flush=True)
     # --- проверка: фиксированные подвыборки по источникам (RSF — 4000 статьи)
     val, vmeta = {}, {}
@@ -298,6 +301,7 @@ def train(cfg: FTConfig) -> dict:
                                                for s in val), flush=True)
     best, hist = dict(value=float("inf"), epoch=-1), []
     for ep in range(cfg.epochs):
+        sampler.set_epoch(ep)
         net.train(); t_ep = time.time(); n = 0
         sums = {"CE": 0.0, "logic": 0.0, "prof": 0.0}
         for step, (x, y, p, _r) in enumerate(dl):
