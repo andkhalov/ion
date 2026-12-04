@@ -1,9 +1,13 @@
 """app.py — веб-сервис модуля: страница с перетаскиванием файлов и API.
 
-  GET  /                  страница (static/index.html)
+  GET  /                  страница модуля без сайта (static/shell.html + фрагмент)
+  GET  /api/ui            фрагмент страницы (static/app.html + ionplot.js) — его встраивает шаблон сайта
   POST /api/analyze       multipart files[] → {results: [...], skipped: [...]}
-  GET  /api/result/<id>   запись результата (JSON); /api/result/<id>.png — рисунок
+  GET  /api/result/<id>   запись результата (JSON, с данными рисунка plot); /api/result/<id>.png — сводный рисунок
   GET  /api/recent        последние результаты
+  GET  /api/samples       опись образцов (service/samples/samples.json)
+  GET  /api/samples/<формат>/<файл>, /api/samples/<формат>.zip — файлы образцов
+  POST /api/samples/analyze?fmt=<формат>&sid=<сеанс> — разбор образца на сервере (без загрузки файлов)
   GET  /api/health        модель, устройство, онтология (версия, самопроверка N/N, склейки sameAs)
 
 Доступ: слушает 127.0.0.1 (config.HOST); если задан ION_TOKEN — /api/* только с заголовком
@@ -14,17 +18,19 @@ Authorization: Bearer <токен> (его добавляет прокси са�
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
-from ionsvc import config
+from ionsvc import config, samples
 from ionsvc.service import RESULTS, Service
 
 STATIC = Path(__file__).parent / "static"
@@ -72,9 +78,19 @@ async def _auth(request: Request, call_next):
     return await call_next(request)
 
 
+def _ui() -> str:
+    html = (STATIC / "app.html").read_text(encoding="utf-8")
+    return html.replace("/*IONPLOT*/", (STATIC / "ionplot.js").read_text(encoding="utf-8"))
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return (STATIC / "index.html").read_text(encoding="utf-8")
+    return (STATIC / "shell.html").read_text(encoding="utf-8").replace("<!--APP-->", _ui())
+
+
+@app.get("/api/ui", response_class=HTMLResponse)
+def ui():
+    return _ui()
 
 
 @app.post("/api/analyze")
@@ -119,10 +135,52 @@ def recent(n: int = 12):
     out = []
     for p in files:
         r = json.loads(p.read_text())
-        out.append({k: r.get(k) for k in ("id", "created", "source", "station", "station_name", "time")} |
+        out.append({k: r.get(k) for k in ("id", "created", "source", "station", "station_name", "time", "model_key")} |
                    {"foF2": (r.get("characteristics") or {}).get("foF2"),
                     "violations": len((r.get("ontology") or {}).get("violations") or [])})
     return out
+
+
+@app.get("/api/samples")
+def samples_catalog():
+    return samples.catalog()
+
+
+def _sample_fmt(fmt: str) -> dict:
+    for f in samples.catalog()["formats"]:
+        if f["id"] == fmt:
+            return f
+    raise HTTPException(404, "нет такого формата образцов")
+
+
+@app.get("/api/samples/{fmt}.zip")
+def samples_zip(fmt: str):
+    f = _sample_fmt(fmt)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(samples.DIR / "README.md", "README.md")
+        for s in f["sessions"]:
+            for x in s["files"]:
+                z.write(samples.DIR / fmt / x["name"], f"{fmt}/{x['name']}")
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{fmt}.zip"'})
+
+
+@app.get("/api/samples/{fmt}/{name}")
+def sample_file(fmt: str, name: str):
+    f = _sample_fmt(fmt)
+    if not any(x["name"] == name for s in f["sessions"] for x in s["files"]):
+        raise HTTPException(404, "нет такого файла")
+    return FileResponse(samples.DIR / fmt / name, media_type="application/octet-stream", filename=name)
+
+
+@app.post("/api/samples/analyze")
+def sample_analyze(fmt: str, sid: str):
+    try:
+        paths = samples.session_files(fmt, sid)
+    except KeyError:
+        raise HTTPException(404, "нет такого образца")
+    return svc().analyze([(p.name, p.read_bytes()) for p in paths])
 
 
 @app.get("/api/health")

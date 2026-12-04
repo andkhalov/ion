@@ -1,5 +1,5 @@
 """service.py — общий слой для веб-приложения и командной строки: файлы → сеансы → конвейер →
-рисунок (PNG) и запись (JSON) в local/results/<id>.*.
+данные рисунка для страницы (plotdata), сводный рисунок (PNG) и запись (JSON) в local/results/<id>.*.
 
 Запуск из командной строки (из service/):  python -m ionsvc.service файл [файл …]
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ionsvc import config, formats, render
+from ionsvc import config, formats, plotdata, render
 from ionsvc.pipeline import Engine, Sounding
 
 RESULTS = config.LOCAL / "results"
@@ -33,7 +33,7 @@ def _clean(v):
     return v
 
 
-def record(rid: str, s: Sounding, res: dict, ms: dict) -> dict:
+def record(rid: str, s: Sounding, res: dict, ms: dict, plot: dict | None = None) -> dict:
     onto = res.get("onto") or {}
     chars = res["chars_final"]
     return _clean({
@@ -49,7 +49,7 @@ def record(rid: str, s: Sounding, res: dict, ms: dict) -> dict:
                      "violations": sorted(set(onto.get("violations", []))), "warnings": sorted(set(onto.get("warnings", []))),
                      "scene_graph": onto.get("scene_iri"), "repair": res.get("repair"), "ms": onto.get("ms")} if onto else None,
         "layers_found": [c for c in ("F2", "F1", "E", "Es") if (res["pm_final"] == ["BG", "F2", "F1", "E", "Es"].index(c)).sum()],
-        "timing_ms": ms, "png": f"{rid}.png",
+        "timing_ms": ms, "png": f"{rid}.png", "plot": plot,
     })
 
 
@@ -76,12 +76,17 @@ class Service:
             key, eng = self.engine_for(s.source)
             res = eng.run(s, rid)
             res["model_name"], res["model_key"] = self.labels[key], key
+            if config.QUALITY.get((key, s.source)):
+                s.notes.append(config.QUALITY[(key, s.source)])
             tb = time.perf_counter()
+            plot = plotdata.build(s, res)
+            tp = time.perf_counter()
             render.figure(s, res, RESULTS / f"{rid}.png")
             tc = time.perf_counter()
             ms = {"read": round(1e3 * (t1 - t0) / max(len(sounds), 1), 1), **{k: round(v, 1) for k, v in res["ms"].items()},
-                  "render": round(1e3 * (tc - tb), 1), "total": round(1e3 * (tc - ta) + 1e3 * (t1 - t0) / max(len(sounds), 1), 1)}
-            rec = record(rid, s, res, ms)
+                  "plot": round(1e3 * (tp - tb), 1), "render": round(1e3 * (tc - tp), 1),
+                  "total": round(1e3 * (tc - ta) + 1e3 * (t1 - t0) / max(len(sounds), 1), 1)}
+            rec = record(rid, s, res, ms, plot)
             (RESULTS / f"{rid}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1))
             out.append(rec)
         return {"results": out, "skipped": skipped}

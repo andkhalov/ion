@@ -1,0 +1,468 @@
+<div class="ion-app" id="ion-app">
+<style>
+/* Сервис ионограмм — стили фрагмента. Палитра и шрифты — переменные сайта SciLib (main.css :root),
+   значения после запятой — те же величины для страницы модуля без сайта. Всё под .ion-app. */
+.ion-app{--i-paper:var(--paper,#f6f3ec);--i-warm:var(--paper-warm,#efe9da);--i-ink:var(--ink,#1a1c1e);--i-soft:var(--ink-soft,#3a3c40);
+  --i-muted:var(--ink-muted,#6b6e72);--i-rule:var(--rule,#d8d2c4);--i-rule-soft:var(--rule-soft,#ece7d6);--i-surface:var(--surface,#fff);
+  --i-primary:var(--primary,#2563a3);--i-primary-soft:var(--primary-soft,#d6e4f1);--i-integral:var(--integral,#b54a2c);
+  --i-integral-soft:var(--integral-soft,#f3dfd5);--i-verify:var(--verify,#4f7d3e);--i-verify-soft:var(--verify-soft,#d9e6cf);
+  --i-error:var(--error,#9a2727);--i-sans:var(--font-sans,Inter,"IBM Plex Sans",system-ui,sans-serif);
+  --i-serif:var(--font-serif,"Source Serif 4","Source Serif Pro",Georgia,serif);--i-mono:var(--font-mono,"JetBrains Mono",ui-monospace,monospace);
+  color:var(--i-ink);font-family:var(--i-sans);font-size:15px;line-height:1.55}
+.ion-app *,.ion-app *::before,.ion-app *::after{box-sizing:border-box}
+.ion-app [hidden]{display:none!important}
+.ion-app h2.ion-h2{font-family:var(--i-serif);font-weight:600;font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;color:var(--i-ink)}
+.ion-app .ion-muted{color:var(--i-muted);font-size:14px;margin:0 0 14px}
+.ion-app .ion-num{font-family:var(--i-mono);font-variant-numeric:tabular-nums}
+/* состояние сервиса */
+.ion-app .ion-status{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.ion-app .ion-chip{display:inline-flex;align-items:baseline;gap:6px;font-size:12.5px;line-height:1.3;padding:4px 9px;border:1px solid var(--i-rule);background:var(--i-surface);color:var(--i-soft)}
+.ion-app .ion-chip b{font-weight:600;color:var(--i-ink)}
+.ion-app .ion-chip--good{border-color:var(--i-verify);background:var(--i-verify-soft)}
+.ion-app .ion-chip--bad{border-color:var(--i-error);background:#f1d6d6}
+/* верх: загрузка и образцы */
+.ion-app .ion-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:980px){.ion-app .ion-top{grid-template-columns:1fr}}
+.ion-app .ion-drop{border:1.5px dashed var(--i-soft);background:var(--i-surface);padding:34px 28px 26px;cursor:pointer;transition:border-color .15s,background .15s;outline:none}
+.ion-app .ion-drop:hover,.ion-app .ion-drop:focus-visible{border-color:var(--i-ink)}
+.ion-app .ion-drop.is-drag{border-color:var(--i-primary);border-style:solid;background:var(--i-primary-soft)}
+.ion-app .ion-drop__mark{font-family:var(--font-math,"STIX Two Math",serif);font-style:italic;color:var(--i-integral);font-size:30px;line-height:1;margin:0 0 10px}
+.ion-app .ion-drop__title{font-family:var(--i-serif);font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0 0 6px}
+.ion-app .ion-drop__sub{color:var(--i-soft);margin:0 0 20px}
+.ion-app .ion-formats{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--i-rule)}
+.ion-app .ion-formats li{display:grid;grid-template-columns:190px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--i-rule-soft);font-size:14px}
+.ion-app .ion-formats b{font-weight:600}
+.ion-app .ion-formats span{color:var(--i-soft)}
+@media (max-width:560px){.ion-app .ion-formats li{grid-template-columns:1fr;gap:2px}}
+.ion-app .ion-drop__btn{margin-top:18px}
+.ion-app .ion-samples{border:1px solid var(--i-rule);background:var(--i-surface);padding:22px 22px 18px}
+.ion-app .ion-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ion-app .ion-tab{font:inherit;font-size:13px;cursor:pointer;padding:4px 10px;border:1px solid var(--i-rule);background:var(--i-paper);color:var(--i-soft)}
+.ion-app .ion-tab:hover{border-color:var(--i-ink);color:var(--i-ink)}
+.ion-app .ion-tab.is-active{background:var(--i-ink);border-color:var(--i-ink);color:var(--i-paper)}
+.ion-app .ion-fmt-desc{font-size:13px;color:var(--i-muted);margin:0 0 8px}
+.ion-app .ion-sample{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--i-rule-soft);align-items:center}
+.ion-app .ion-sample__name{font-weight:600;font-size:14px}
+.ion-app .ion-sample__meta{font-size:13px;color:var(--i-soft)}
+.ion-app .ion-sample__ref{font-size:12.5px;color:var(--i-muted)}
+.ion-app .ion-sample__acts{display:flex;gap:6px;grid-row:1 / span 3;grid-column:2}
+.ion-app .ion-sample details{grid-column:1 / -1;font-size:12.5px}
+.ion-app .ion-sample summary{cursor:pointer;color:var(--i-muted)}
+.ion-app .ion-sample ul{margin:4px 0 0;padding-left:18px}
+.ion-app .ion-zip{display:inline-block;margin-top:10px;font-size:13px}
+/* кнопки, переключатели */
+.ion-app .ion-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--i-ink);background:transparent;color:var(--i-ink);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .15s}
+.ion-app .ion-btn:hover{background:var(--i-ink);color:var(--i-paper)}
+.ion-app .ion-btn--primary{background:var(--i-ink);color:var(--i-paper)}
+.ion-app .ion-btn--primary:hover{background:var(--i-integral);border-color:var(--i-integral)}
+.ion-app .ion-btn--ghost{border-color:var(--i-rule);color:var(--i-soft)}
+.ion-app .ion-btn--ghost:hover{border-color:var(--i-ink);background:transparent;color:var(--i-ink)}
+.ion-app .ion-btn--small{padding:4px 10px;font-size:12.5px}
+.ion-app .ion-btn[disabled]{opacity:.5;cursor:progress}
+.ion-app .ion-seg{display:inline-flex;border:1px solid var(--i-ink)}
+.ion-app .ion-seg button{font:inherit;font-size:13px;padding:5px 12px;border:0;background:var(--i-surface);color:var(--i-ink);cursor:pointer}
+.ion-app .ion-seg button+button{border-left:1px solid var(--i-ink)}
+.ion-app .ion-seg button.is-active{background:var(--i-ink);color:var(--i-paper)}
+.ion-app .ion-toggle{font:inherit;font-size:12.5px;padding:4px 9px 4px 8px;border:1px solid var(--i-rule);background:var(--i-paper);color:var(--i-muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ion-app .ion-toggle::before{content:"";width:9px;height:9px;border:1px solid var(--i-muted);background:transparent}
+.ion-app .ion-toggle[aria-pressed="true"]{color:var(--i-ink);border-color:var(--i-soft);background:var(--i-surface)}
+.ion-app .ion-toggle[aria-pressed="true"]::before{background:var(--i-ink);border-color:var(--i-ink)}
+.ion-app .ion-toggle[disabled]{opacity:.45;cursor:default}
+/* ход обработки */
+.ion-app .ion-progress{min-height:26px;margin:16px 0 0;font-size:14px;color:var(--i-soft)}
+.ion-app .ion-spin{display:inline-block;width:13px;height:13px;border:2px solid var(--i-rule);border-top-color:var(--i-ink);border-radius:50%;animation:ion-s .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes ion-s{to{transform:rotate(360deg)}}
+/* результаты */
+.ion-app .ion-results-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:28px 0 4px;padding-top:22px;border-top:1px solid var(--i-rule)}
+.ion-app .ion-results-bar .ion-h2{margin:0;margin-right:auto}
+.ion-app .ion-card{background:var(--i-surface);border:1px solid var(--i-rule);margin:18px 0 0;padding:22px 24px 20px}
+.ion-app .ion-card__head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:flex-start}
+.ion-app .ion-eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--i-muted);margin:0 0 6px}
+.ion-app .ion-card__title{font-family:var(--i-serif);font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0}
+.ion-app .ion-card__files{font-family:var(--i-mono);font-size:12px;color:var(--i-muted);margin:6px 0 0;overflow-wrap:anywhere}
+.ion-app .ion-badge{display:inline-block;font-size:12.5px;line-height:1.35;padding:5px 10px;border:1px solid var(--i-rule);background:var(--i-paper);color:var(--i-ink);max-width:420px}
+.ion-app .ion-badge--good{background:var(--i-verify-soft);border-color:var(--i-verify)}
+.ion-app .ion-badge--warn{background:var(--i-integral-soft);border-color:var(--i-integral)}
+.ion-app .ion-badge--bad{background:#f1d6d6;border-color:var(--i-error)}
+.ion-app .ion-badge b{font-weight:600}
+.ion-app .ion-toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:18px 0 10px}
+.ion-app .ion-toggles{display:flex;flex-wrap:wrap;gap:6px}
+.ion-app .ion-actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.ion-app .ionplot{position:relative;border:1px solid var(--i-rule-soft)}
+.ion-app .ionplot__svg svg{display:block;width:100%;height:auto;max-width:none;outline:none}
+.ion-app .ionplot__svg svg:focus-visible{outline:2px solid var(--i-primary);outline-offset:2px}
+.ion-app .ionplot__tip{position:absolute;z-index:5;pointer-events:none;min-width:170px;background:var(--i-surface);border:1px solid var(--i-rule);box-shadow:0 2px 8px rgba(0,0,0,.12);padding:7px 10px;font-size:12.5px;line-height:1.45;color:var(--i-soft)}
+.ion-app .ionplot__tip-head{font-family:var(--i-mono);font-weight:600;color:var(--i-ink);margin-bottom:2px}
+.ion-app .ionplot__tip-row{display:flex;align-items:center;gap:7px}
+.ion-app .ionplot__tip-row b{font-family:var(--i-mono);font-weight:600;color:var(--i-ink);min-width:62px}
+.ion-app .ionplot__key{display:inline-block;width:14px;border-top:2.5px solid}
+.ion-app .ion-fallback img{display:block;width:100%;height:auto;border:1px solid var(--i-rule-soft)}
+.ion-app .ion-data{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:20px}
+@media (max-width:860px){.ion-app .ion-data{grid-template-columns:1fr}}
+.ion-app .ion-h3{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--i-muted);font-weight:500;margin:0 0 8px}
+.ion-app table.ion-table{border-collapse:collapse;width:100%;font-size:14px}
+.ion-app .ion-table th,.ion-app .ion-table td{padding:5px 8px;border-bottom:1px solid var(--i-rule-soft);text-align:right;vertical-align:baseline}
+.ion-app .ion-table th{font-weight:500;font-size:12.5px;color:var(--i-muted);border-bottom-color:var(--i-rule)}
+.ion-app .ion-table th:first-child,.ion-app .ion-table td:first-child{text-align:left;padding-left:0}
+.ion-app .ion-table td.num{font-family:var(--i-mono);font-variant-numeric:tabular-nums}
+.ion-app .ion-table td.model{font-weight:600;color:var(--i-ink)}
+.ion-app .ion-table td.delta{color:var(--i-muted);font-size:13px}
+.ion-app .ion-table td.delta.is-far{color:var(--i-error);font-weight:600}
+.ion-app .ion-table tr.is-empty td{color:var(--i-muted)}
+.ion-app .ion-table-wrap{overflow-x:auto}
+.ion-app .ion-muf td,.ion-app .ion-muf th{text-align:center!important;padding-left:6px!important}
+.ion-app .ion-notes{margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--i-soft)}
+.ion-app .ion-notes li{padding:5px 0;border-bottom:1px solid var(--i-rule-soft)}
+.ion-app .ion-notes li.is-bad{color:var(--i-error)}
+.ion-app details.ion-more{margin-top:12px;font-size:13px;color:var(--i-soft)}
+.ion-app details.ion-more summary{cursor:pointer;color:var(--i-ink);font-weight:500}
+.ion-app details.ion-more ul{margin:6px 0 0;padding-left:18px}
+.ion-app details.ion-more code{font-family:var(--i-mono);font-size:12px;overflow-wrap:anywhere}
+.ion-app .ion-skipped{border:1px solid var(--i-integral);background:var(--i-integral-soft);padding:14px 18px;margin:18px 0 0;font-size:14px}
+.ion-app .ion-skipped ul{margin:6px 0 0;padding-left:18px}
+/* последние разборы */
+.ion-app .ion-recent{margin-top:36px;padding-top:22px;border-top:1px solid var(--i-rule)}
+.ion-app .ion-recent tbody tr{cursor:pointer}
+.ion-app .ion-recent tbody tr:hover td{background:var(--i-paper)}
+.ion-app .ion-foot{margin:28px 0 0;font-size:13px;color:var(--i-muted);max-width:860px}
+</style>
+
+<div class="ion-status" id="ion-status" aria-live="polite"><span class="ion-chip">подключение…</span></div>
+
+<div class="ion-top">
+  <section class="ion-drop" id="ion-drop" tabindex="0" role="button" aria-label="Выбрать файлы ионограмм">
+    <p class="ion-drop__mark" aria-hidden="true">∫</p>
+    <p class="ion-drop__title">Перетащите файлы ионограммы сюда</p>
+    <p class="ion-drop__sub">или нажмите, чтобы выбрать. Можно сразу несколько сеансов, папку образцов или zip-архив.</p>
+    <ul class="ion-formats">
+      <li><b>Digisonde DPS-4, DPS-4D</b><span>RSF, SBF; с SAO того же сеанса — сравнение с ARTIST</span></li>
+      <li><b>«Парус-А»</b><span>&lt;id&gt;.bin + паспорт &lt;id&gt;.csv; с &lt;id&gt;_sc.csv — сравнение с автоскейлингом «Паруса»</span></li>
+      <li><b>Картинки</b><span>ИПГ, портал GIRO DIDBase, NOAA Ion2Png и DIAS — PNG, JPEG, GIF</span></li>
+    </ul>
+    <input type="file" id="ion-pick" multiple hidden accept=".rsf,.sbf,.sao,.bin,.csv,.png,.jpg,.jpeg,.gif,.zip,.mmm,.16c,.RSF,.SBF,.SAO,.PNG">
+  </section>
+
+  <section class="ion-samples" id="ion-samples" aria-labelledby="ion-samples-h">
+    <h2 class="ion-h2" id="ion-samples-h">Образцы</h2>
+    <p class="ion-muted">По пять сеансов каждого формата из тестовых периодов: в обучении они не участвовали. К каждому приложена эталонная разметка того же сеанса. «Разобрать» запускает разбор на сервере.</p>
+    <div class="ion-tabs" id="ion-sample-tabs" role="tablist" aria-label="Формат образцов"></div>
+    <p class="ion-fmt-desc" id="ion-fmt-desc"></p>
+    <div id="ion-sample-list"></div>
+  </section>
+</div>
+
+<div class="ion-progress" id="ion-progress" aria-live="polite"></div>
+
+<div class="ion-results-bar" id="ion-results-bar" hidden>
+  <h2 class="ion-h2">Результаты</h2>
+  <div class="ion-seg" role="group" aria-label="Разметка на всех рисунках">
+    <button type="button" data-all-markup="1" class="is-active" aria-pressed="true">С разметкой</button><button type="button" data-all-markup="0" aria-pressed="false">Без разметки</button>
+  </div>
+  <button type="button" class="ion-btn ion-btn--ghost ion-btn--small" id="ion-clear">Убрать с экрана</button>
+</div>
+<div id="ion-out"></div>
+
+<section class="ion-recent" id="ion-recent" hidden aria-labelledby="ion-recent-h">
+  <h2 class="ion-h2" id="ion-recent-h">Последние разборы</h2>
+  <p class="ion-muted">Разборы всех пользователей сервиса; строка открывает результат.</p>
+  <div class="ion-table-wrap"><table class="ion-table"><thead><tr><th>Станция</th><th>Время, UT</th><th>Источник</th><th>Модель</th><th>foF2, МГц</th><th>Нарушений</th></tr></thead><tbody></tbody></table></div>
+</section>
+<p class="ion-foot" id="ion-foot"></p>
+
+<script>/*IONPLOT*/</script>
+<script>
+(function () {
+  "use strict";
+  const app = document.getElementById("ion-app");
+  const $ = s => app.querySelector(s);
+  const out = $("#ion-out"), progress = $("#ion-progress");
+  const state = { markup: true, cards: [] };
+  const SRC_RU = { "RSF": "Digisonde RSF", "SBF": "Digisonde SBF", "ПАРУС": "«Парус-А»", "КАРТИНКА-ИПГ": "картинка ИПГ",
+                   "КАРТИНКА-LOWELL": "картинка Lowell", "КАРТИНКА-DIAS": "картинка DIAS" };
+  const MODEL_RU = { paper: "сеть статьи", e7: "сеть E7 (дообучение)" };
+  const TAB_RU = { "digisonde-rsf": "RSF", "digisonde-sbf": "SBF", "parus-a": "«Парус-А»", "picture-ipg": "ИПГ",
+                   "picture-giro": "GIRO", "picture-ion2png": "Ion2Png", "picture-dias": "DIAS" };
+
+  // элемент DOM: строки — только через textContent (имена файлов и станций — данные пользователя)
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  const num = (v, nd) => v == null || !isFinite(v) ? "—" : Number(v).toFixed(nd).replace(".", ",").replace("-", "−");
+  const when = t => t ? t.replace("T", " ").slice(0, 16) : "—";
+  const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ";
+  const csrf = () => { const m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/); return m ? { "X-CSRFToken": decodeURIComponent(m[1]) } : {}; };
+  async function getJSON(url, opt) {
+    const r = await fetch(url, opt);
+    const j = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    return j;
+  }
+
+  // ── вердикт онтологии ───────────────────────────────────────────────────────────────────────
+  function verdict(o) {
+    if (!o) return ["bad", "онтология недоступна"];
+    if (o.hygiene_ok === false) return ["bad", "сцена не прошла гигиену онтологии"];
+    if (!o.violations.length) return ["good", "онтология: разметка согласована"];
+    const codes = [...new Set(o.violations.map(m => m.split(":")[0]))].join(", ");
+    const rep = o.repair && o.repair.applied;
+    return rep ? ["warn", `онтология: нарушения ${codes} → исправлено (${rep})`] : ["bad", `онтология: нарушения ${codes}, исправить не удалось`];
+  }
+  function far(t) {                       // грубое расхождение: |Δ| > max(0,5 МГц; 5 %) или > 25 км
+    if (t.model_value == null || t.ref_value == null) return false;
+    const d = Math.abs(t.model_value - t.ref_value);
+    return t.unit === "км" ? d > 25 : t.unit === "МГц" ? d > Math.max(0.5, 0.05 * Math.abs(t.ref_value)) : false;
+  }
+
+  // ── карточка результата ─────────────────────────────────────────────────────────────────────
+  function card(r) {
+    const [vt, vtext] = verdict(r.ontology);
+    const where = [r.station_name ? `${r.station_name} (${r.station})` : r.station, r.time ? when(r.time) + " UT" : null].filter(Boolean).join(" · ") || r.files.join(", ");
+    const el = h("article", { class: "ion-card", "data-id": r.id });
+    el.append(h("header", { class: "ion-card__head" },
+      h("div", {},
+        h("p", { class: "ion-eyebrow", text: [SRC_RU[r.source] || r.source, MODEL_RU[r.model_key] || r.model].filter(Boolean).join(" · ") }),
+        h("h3", { class: "ion-card__title", text: where }),
+        h("p", { class: "ion-card__files", text: r.files.join(" + ") })),
+      h("span", { class: `ion-badge ion-badge--${vt}`, text: vtext })));
+
+    const fig = h("div", { class: "ion-figure" });
+    let ctl = null;
+    const toolbar = h("div", { class: "ion-toolbar" });
+    if (r.plot && window.IonPlot) {
+      const seg = h("div", { class: "ion-seg", role: "group", "aria-label": "Разметка" });
+      const bOn = h("button", { type: "button", text: "С разметкой" }), bOff = h("button", { type: "button", text: "Без разметки" });
+      seg.append(bOn, bOff);
+      const toggles = h("div", { class: "ion-toggles", role: "group", "aria-label": "Слои рисунка" });
+      const hasRef = Object.keys(r.plot.ref_traces || {}).length || (r.plot.ref_profile || []).length;
+      const T = [["regions", "Области"], ["traces", "Следы"], ["labels", "Подписи"], ["profile", "Профиль"], ["ref", r.plot.ref_name ? "Эталон " + r.plot.ref_name : "Эталон"]];
+      const tbtn = {};
+      for (const [k, label] of T) {
+        const b = h("button", { type: "button", class: "ion-toggle", "aria-pressed": "true", text: label, disabled: k === "ref" && !hasRef });
+        b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(v)); ctl.set(k, v); });
+        tbtn[k] = b; toggles.append(b);
+      }
+      const sync = () => {
+        const m = ctl.get("markup");
+        bOn.classList.toggle("is-active", m); bOff.classList.toggle("is-active", !m);
+        bOn.setAttribute("aria-pressed", String(m)); bOff.setAttribute("aria-pressed", String(!m));
+        for (const [k, b] of Object.entries(tbtn)) b.disabled = !m || (k === "ref" && !hasRef);
+      };
+      bOn.addEventListener("click", () => { ctl.set("markup", true); sync(); });
+      bOff.addEventListener("click", () => { ctl.set("markup", false); sync(); });
+      const base = `ionogram-${r.station || "x"}-${(r.time || r.id).replace(/[:T]/g, "").slice(0, 13)}`;
+      const acts = h("div", { class: "ion-actions" },
+        h("button", { type: "button", class: "ion-btn ion-btn--ghost ion-btn--small", text: "PNG", title: "Рисунок как на экране, PNG",
+          onclick: () => IonPlot.downloadPng(base + ".png", ctl.svg(), 2) }),
+        h("button", { type: "button", class: "ion-btn ion-btn--ghost ion-btn--small", text: "SVG", title: "Рисунок как на экране, вектор",
+          onclick: () => IonPlot.download(base + ".svg", ctl.svg(), "image/svg+xml") }),
+        h("a", { class: "ion-btn ion-btn--ghost ion-btn--small", href: `api/result/${r.id}.png`, download: base + "-summary.png", text: "Сводка PNG", title: "Рисунок с таблицей характеристик" }),
+        h("a", { class: "ion-btn ion-btn--ghost ion-btn--small", href: `api/result/${r.id}`, target: "_blank", rel: "noopener", text: "JSON" }));
+      toolbar.append(seg, toggles, acts);
+      el.append(toolbar, fig);
+      const title = `Ионограмма ${where}` + (r.reference ? `, сравнение с ${r.reference}` : "");
+      ctl = IonPlot.mount(fig, r.plot, { markup: state.markup, title });
+      el._ctl = ctl; el._sync = sync; sync();
+    } else {
+      el.append(h("p", { class: "ion-muted", text: "Разбор сделан прежней версией сервиса: интерактивного рисунка нет, показан сводный рисунок. Разберите файл заново, чтобы увидеть разметку слоями." }),
+        h("div", { class: "ion-fallback" }, h("img", { src: `api/result/${r.id}.png`, alt: "Ионограмма с разметкой", width: "1680", height: "984" })));
+    }
+
+    // характеристики
+    const hasRef = !!r.reference;
+    const refName = hasRef ? r.reference.split(" ")[0] : null;
+    const thead = h("tr", {}, h("th", { text: "Характеристика" }), h("th", { text: "сеть" }), hasRef && h("th", { text: refName }), hasRef && h("th", { text: "Δ" }));
+    const rows = r.table.map(t => h("tr", { class: t.model === "—" && t.ref === "—" ? "is-empty" : null },
+      h("td", { text: t.label + (t.unit ? ", " + t.unit : "") }),
+      h("td", { class: "num model", text: t.model.replace(".", ",") }),
+      hasRef && h("td", { class: "num", text: t.ref.replace(".", ",") }),
+      hasRef && h("td", { class: "num delta" + (far(t) ? " is-far" : ""), text: (t.delta || "").replace(".", ",").replace("-", "−"), title: far(t) ? "грубое расхождение" : null })));
+    const left = h("div", {}, h("p", { class: "ion-h3", text: "Характеристики" }),
+      h("div", { class: "ion-table-wrap" }, h("table", { class: "ion-table" }, h("thead", {}, thead), h("tbody", {}, rows))));
+    const muf = Object.entries(r.muf || {});
+    const o = r.ontology || {};
+    const msgs = [...(o.violations || []).map(m => ["is-bad", "✗ " + m]), ...(o.warnings || []).map(m => ["", "⚠ " + m])];
+    const right = h("div", {},
+      h("p", { class: "ion-h3", text: "МПЧ(D) по профилю сети" }),
+      h("div", { class: "ion-table-wrap" }, h("table", { class: "ion-table ion-muf" },
+        h("thead", {}, h("tr", {}, h("th", { text: "D, км" }), muf.map(([d]) => h("th", { text: d })))),
+        h("tbody", {}, h("tr", {}, h("td", { text: "МГц" }), muf.map(([, v]) => h("td", { class: "num", text: num(v, 2) })))))),
+      h("p", { class: "ion-h3", style: "margin-top:18px", text: "Онтология и допущения" }),
+      h("ul", { class: "ion-notes" },
+        msgs.length ? msgs.map(([c, m]) => h("li", { class: c || null, text: m })) : h("li", { text: "нарушений и предупреждений нет" }),
+        (o.repair && o.repair.tried || []).length ? h("li", { text: "исправления: " + o.repair.tried.map(([t, c]) => `${t}: ${c.length ? c.join(", ") : "нарушений нет"}`).join("; ") }) : null,
+        h("li", { text: `гирочастота ${num(r.gyro_MHz, 3)} МГц — ${r.gyro_source || ""}` }),
+        (r.notes || []).map(n => h("li", { text: n }))),
+      h("details", { class: "ion-more" }, h("summary", { text: "Служебное: модель, граф сцены, время" }),
+        h("ul", {},
+          h("li", { text: "модель: " + (r.model || "—") }),
+          o.scene_graph ? h("li", {}, "сцена в GraphDB: ", h("code", { text: o.scene_graph })) : null,
+          h("li", { text: "время, мс: " + Object.entries(r.timing_ms || {}).map(([k, v]) => `${k} ${v}`).join(", ") }),
+          h("li", { text: "идентификатор: " + r.id }))));
+    el.append(h("div", { class: "ion-data" }, left, right));
+    return el;
+  }
+
+  function show(results, skipped) {
+    const frag = document.createDocumentFragment();
+    if (skipped && skipped.length)
+      frag.append(h("section", { class: "ion-skipped" }, h("b", { text: "Не обработано" }), h("ul", {}, skipped.map(s => h("li", { text: s })))));
+    for (const r of results) { const c = card(r); state.cards.push(c); frag.append(c); }
+    out.prepend(frag);                     // новые — сверху; уже показанные карточки не перерисовываются
+    $("#ion-results-bar").hidden = !out.children.length;
+    const first = out.firstElementChild;
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ── загрузка файлов: порции до 0,9 МБ (публичный прокси не пропускает тело больше 1 МБ) ─────────
+  const MAX_BYTES = 900 * 1024, MAX_GROUPS = 8;
+  function stemOf(n) { n = n.split(/[\\/]/).pop().replace(/_(trace_[A-Za-z0-9]+|sc)\.(bin|csv)$/i, "").replace(/_(IO|EDP)\.png$/i, ""); const k = n.lastIndexOf("."); return k > 0 ? n.slice(0, k) : n; }
+  function batches(files) {
+    const g = new Map();
+    for (const f of files) { const s = stemOf(f.name); if (!g.has(s)) g.set(s, []); g.get(s).push(f); }
+    const outB = [], tooBig = []; let cur = [], size = 0, n = 0;
+    for (const [s, fs] of g) {
+      const b = fs.reduce((a, f) => a + f.size, 0);
+      if (b > MAX_BYTES) { tooBig.push(`${s}: ${kb(b)} — больше 0,9 МБ на сеанс, публичный прокси не пропустит; распакуйте архив или пришлите сеансы по частям`); continue; }
+      if (cur.length && (size + b > MAX_BYTES || n >= MAX_GROUPS)) { outB.push(cur); cur = []; size = 0; n = 0; }
+      cur.push(...fs); size += b; n++;
+    }
+    if (cur.length) outB.push(cur);
+    return [outB, tooBig];
+  }
+  async function send(files) {
+    if (!files.length) return;
+    const [parts, tooBig] = batches(files);
+    let done = 0; const skipped = [...tooBig];
+    for (const [k, part] of parts.entries()) {
+      progress.replaceChildren(h("span", { class: "ion-spin" }), `Обработка: порция ${k + 1} из ${parts.length} (${part.length} файл(ов))…`);
+      const fd = new FormData(); for (const f of part) fd.append("files", f, f.name);
+      try { const j = await getJSON("api/analyze", { method: "POST", body: fd, headers: csrf() }); show(j.results, j.skipped); done += j.results.length; }
+      catch (e) { skipped.push(`порция ${k + 1} (${part.map(f => f.name).join(", ")}): ${e.message}`); }
+    }
+    if (skipped.length) show([], skipped);
+    progress.textContent = `Готово: ${done} сеанс(ов)` + (skipped.length ? `, не обработано: ${skipped.length}` : "") + ".";
+    loadRecent();
+  }
+  // папка, перетащенная целиком: обход каталога (webkitGetAsEntry)
+  async function filesFromDrop(dt) {
+    const items = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    if (!items.length) return [...dt.files];
+    const outF = [];
+    async function walk(en) {
+      if (en.isFile) outF.push(await new Promise((res, rej) => en.file(res, rej)));
+      else if (en.isDirectory) { const rd = en.createReader(); let batch; do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const c of batch) await walk(c); } while (batch.length); }
+    }
+    for (const en of items) await walk(en);
+    return outF;
+  }
+  const drop = $("#ion-drop"), pick = $("#ion-pick");
+  drop.addEventListener("click", () => pick.click());
+  drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick.click(); } });
+  pick.addEventListener("change", () => { send([...pick.files]); pick.value = ""; });
+  ["dragenter", "dragover"].forEach(ev => app.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("is-drag"); }));
+  app.addEventListener("dragleave", e => { if (!app.contains(e.relatedTarget)) drop.classList.remove("is-drag"); });
+  app.addEventListener("drop", async e => { e.preventDefault(); drop.classList.remove("is-drag"); send(await filesFromDrop(e.dataTransfer)); });
+
+  // ── образцы ──────────────────────────────────────────────────────────────────────────────────
+  async function loadSamples() {
+    let cat;
+    try { cat = await getJSON("api/samples"); } catch (e) { $("#ion-samples").hidden = true; return; }
+    if (!cat.formats || !cat.formats.length) { $("#ion-samples").hidden = true; return; }
+    const tabs = $("#ion-sample-tabs"), list = $("#ion-sample-list"), desc = $("#ion-fmt-desc");
+    function open(f) {
+      for (const b of tabs.children) { const on = b.dataset.fmt === f.id; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); }
+      desc.textContent = `${f.input}. Эталон: ${f.reference}.`;
+      list.replaceChildren(...f.sessions.map(s => {
+        const run = h("button", { type: "button", class: "ion-btn ion-btn--primary ion-btn--small", text: "Разобрать" });
+        run.addEventListener("click", async () => {
+          run.disabled = true;
+          progress.replaceChildren(h("span", { class: "ion-spin" }), `Разбор образца ${s.id}…`);
+          try {
+            const j = await getJSON(`api/samples/analyze?fmt=${encodeURIComponent(f.id)}&sid=${encodeURIComponent(s.id)}`, { method: "POST", headers: csrf() });
+            show(j.results, j.skipped); progress.textContent = `Образец ${s.id} разобран.`; loadRecent();
+          } catch (e) { progress.textContent = `Образец ${s.id}: ${e.message}`; }
+          run.disabled = false;
+        });
+        const ref = Object.entries(s.reference || {}).map(([k, v]) => `${k === "hF" ? "h′F" : k} ${String(v).replace(".", ",")}${k === "hF" ? " км" : ""}`).join(" · ");
+        return h("div", { class: "ion-sample" },
+          h("div", { class: "ion-sample__name", text: `${s.station_name ? s.station_name + " (" + s.station + ")" : s.station} · ${when(s.time)} UT` }),
+          h("div", { class: "ion-sample__acts" }, run),
+          h("div", { class: "ion-sample__meta", text: s.note }),
+          ref ? h("div", { class: "ion-sample__ref", text: `эталон: ${ref}` }) : null,
+          h("details", {}, h("summary", { text: `Файлы (${s.files.length}, ${kb(s.files.reduce((a, x) => a + x.size, 0))})` }),
+            h("ul", {}, s.files.map(x => h("li", {}, h("a", { href: `api/samples/${encodeURIComponent(f.id)}/${encodeURIComponent(x.name)}`, download: x.name, text: x.name }), ` · ${kb(x.size)}`)))));
+      }), h("a", { class: "ion-zip", href: `api/samples/${encodeURIComponent(f.id)}.zip`, download: `${f.id}.zip`, text: `Скачать все образцы «${TAB_RU[f.id] || f.id}» одним zip →` }));
+    }
+    tabs.replaceChildren(...cat.formats.map(f => {
+      const b = h("button", { type: "button", class: "ion-tab", role: "tab", "data-fmt": f.id, text: TAB_RU[f.id] || f.title, title: f.title });
+      b.addEventListener("click", () => open(f));
+      return b;
+    }));
+    open(cat.formats[0]);
+  }
+
+  // ── последние разборы ────────────────────────────────────────────────────────────────────────
+  async function loadRecent() {
+    try {
+      const j = await getJSON("api/recent?n=15");
+      const tb = $("#ion-recent tbody");
+      tb.replaceChildren(...j.map(r => {
+        const tr = h("tr", { tabindex: "0" },
+          h("td", { text: r.station_name ? `${r.station_name} (${r.station})` : (r.station || "—") }),
+          h("td", { class: "num", text: when(r.time) }),
+          h("td", { text: SRC_RU[r.source] || r.source || "—" }),
+          h("td", { text: MODEL_RU[r.model_key] || "—" }),
+          h("td", { class: "num", text: num(r.foF2, 2) }),
+          h("td", { class: "num", text: String(r.violations) }));
+        const openR = async () => {
+          const shown = out.querySelector(`[data-id="${r.id}"]`);
+          if (shown) return shown.scrollIntoView({ behavior: "smooth", block: "start" });
+          try { show([await getJSON("api/result/" + r.id)], []); } catch (e) { progress.textContent = e.message; }
+        };
+        tr.addEventListener("click", openR);
+        tr.addEventListener("keydown", e => { if (e.key === "Enter") openR(); });
+        return tr;
+      }));
+      $("#ion-recent").hidden = !j.length;
+    } catch (e) { }
+  }
+
+  // ── состояние сервиса ────────────────────────────────────────────────────────────────────────
+  async function health() {
+    try {
+      const hh = await getJSON("api/health"), st = hh.ontology.selftest;
+      const chips = [];
+      const routes = {}; for (const [src, key] of Object.entries(hh.routes || {})) (routes[key] = routes[key] || []).push(SRC_RU[src] || src);
+      for (const [key, m] of Object.entries(hh.models || {})) {
+        const srcs = key === "paper" ? ["RSF", "SBF"].concat(Object.keys(hh.models).length > 1 ? [] : ["остальные"]) : (routes[key] || []);
+        chips.push(h("span", { class: "ion-chip", title: m.label }, MODEL_RU[key] || key, h("b", { text: srcs.join(", ").replace(/картинка /g, "") })));
+      }
+      chips.push(h("span", { class: "ion-chip" }, "онтология", h("b", { text: hh.ontology.version || "—" })));
+      chips.push(st ? h("span", { class: "ion-chip " + (st.passed === st.total && !st.sameas_leaks ? "ion-chip--good" : "ion-chip--bad") }, "самопроверка онтологии", h("b", { text: `${st.passed}/${st.total}` }))
+                    : h("span", { class: "ion-chip" }, "самопроверка онтологии", h("b", { text: "идёт…" })));
+      chips.push(h("span", { class: "ion-chip" }, "вычисления", h("b", { text: (hh.device || "—").toUpperCase() })));
+      $("#ion-status").replaceChildren(...chips);
+      $("#ion-foot").textContent = `Граф онтологии и сцен разборов — GraphDB, ${hh.ontology.repository}. Сеть статьи обучена на RSF DPS-4 с разметкой ARTIST; сеть E7 дообучена на картинках и «Парусе-А». Эталон для сравнения — ARTIST (SAO) или автоскейлинг «Паруса»: это разметка автоскейлера, а не истина.`;
+      if (!st) setTimeout(health, 4000);
+    } catch (e) { $("#ion-status").replaceChildren(h("span", { class: "ion-chip ion-chip--bad", text: "сервис недоступен" })); setTimeout(health, 6000); }
+  }
+
+  // ── общий переключатель разметки ─────────────────────────────────────────────────────────────
+  app.querySelectorAll("[data-all-markup]").forEach(b => b.addEventListener("click", () => {
+    state.markup = b.dataset.allMarkup === "1";
+    app.querySelectorAll("[data-all-markup]").forEach(x => { const on = x === b; x.classList.toggle("is-active", on); x.setAttribute("aria-pressed", String(on)); });
+    for (const c of out.querySelectorAll(".ion-card")) if (c._ctl) { c._ctl.set("markup", state.markup); c._sync(); }
+  }));
+  $("#ion-clear").addEventListener("click", () => { out.replaceChildren(); $("#ion-results-bar").hidden = true; });
+
+  health(); loadSamples(); loadRecent();
+})();
+</script>
+</div>
