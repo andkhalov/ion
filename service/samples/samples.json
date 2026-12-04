@@ -1,0 +1,1077 @@
+{
+ "built": "2026-12-04T17:07:38-05:00",
+ "seed": 0,
+ "formats": [
+  {
+   "id": "digisonde-rsf",
+   "title": "Digisonde RSF + SAO",
+   "input": "RSF — сырая ионограмма DPS-4 и DPS-4D",
+   "reference": "ARTIST (SAO того же сеанса)",
+   "origin": "архив NOAA NCEI (зеркало GIRO), проверочная часть корпуса статьи",
+   "sessions": [
+    {
+     "id": "MO155_2019037080100",
+     "station": "MO155",
+     "time": "2019-02-06T08:01:00",
+     "note": "MO155 зимний день: F2, F1 и E",
+     "files": [
+      {
+       "name": "MO155_2019037080100.RSF",
+       "size": 204800,
+       "from": "data/corpus/MO155/2019/037/ionogram/MO155_2019037080100.RSF"
+      },
+      {
+       "name": "MO155_2019037080100.SAO",
+       "size": 6913,
+       "from": "data/corpus/MO155/2019/037/scaled/MO155_2019037080100.SAO"
+      }
+     ],
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 4.74,
+      "foF1": 3.27,
+      "foE": 2.46,
+      "foEs": 2.62,
+      "hF": 178
+     }
+    },
+    {
+     "id": "MO155_2018242120100",
+     "station": "MO155",
+     "time": "2018-08-30T12:01:00",
+     "note": "MO155 август, день: F1 и спорадический E",
+     "files": [
+      {
+       "name": "MO155_2018242120100.RSF",
+       "size": 204800,
+       "from": "data/corpus/MO155/2018/242/ionogram/MO155_2018242120100.RSF"
+      },
+      {
+       "name": "MO155_2018242120100.SAO",
+       "size": 7973,
+       "from": "data/corpus/MO155/2018/242/scaled/MO155_2018242120100.SAO"
+      }
+     ],
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 4.85,
+      "foF1": 4.04,
+      "foE": 2.56,
+      "foEs": 2.83,
+      "hF": 168
+     }
+    },
+    {
+     "id": "JI91J_2022003200000",
+     "station": "JI91J",
+     "time": "2022-01-03T20:00:00",
+     "note": "JI91J экватор, день",
+     "files": [
+      {
+       "name": "JI91J_2022003200000.RSF",
+       "size": 114688,
+       "from": "data/corpus/JI91J/2022/003/ionogram/JI91J_2022003200000.RSF"
+      },
+      {
+       "name": "JI91J_2022003200000.SAO",
+       "size": 5675,
+       "from": "data/corpus/JI91J/2022/003/scaled/JI91J_2022003200000.SAO"
+      }
+     ],
+     "station_name": "Jicamarca",
+     "reference": {
+      "foF2": 10.7,
+      "hF": 342
+     }
+    },
+    {
+     "id": "JR055_2022085014316",
+     "station": "JR055",
+     "time": "2022-03-26T01:43:16",
+     "note": "JR055 DPS-4D, ночь",
+     "files": [
+      {
+       "name": "JR055_2022085014316.RSF",
+       "size": 569344,
+       "from": "data/corpus/JR055/2022/085/ionogram/JR055_2022085014316.RSF"
+      },
+      {
+       "name": "JR055_2022085014316.SAO",
+       "size": 26798,
+       "from": "data/corpus/JR055/2022/085/scaled/JR055_2022085014316.SAO"
+      }
+     ],
+     "station_name": "Juliusruh/Rugen",
+     "reference": {
+      "foF2": 3.55,
+      "hF": 278
+     }
+    },
+    {
+     "id": "PQ052_2022095183000",
+     "station": "PQ052",
+     "time": "2022-04-05T18:30:00",
+     "note": "PQ052 DPS-4D, вечер",
+     "files": [
+      {
+       "name": "PQ052_2022095183000.RSF",
+       "size": 348160,
+       "from": "data/corpus/PQ052/2022/095/ionogram/PQ052_2022095183000.RSF"
+      },
+      {
+       "name": "PQ052_2022095183000.SAO",
+       "size": 23744,
+       "from": "data/corpus/PQ052/2022/095/scaled/PQ052_2022095183000.SAO"
+      }
+     ],
+     "station_name": "Pruhonice",
+     "reference": {
+      "foF2": 7.2,
+      "hF": 216
+     }
+    }
+   ]
+  },
+  {
+   "id": "digisonde-sbf",
+   "title": "Digisonde SBF + SAO",
+   "input": "SBF — сырая ионограмма DPS-4 (Рим, RO041)",
+   "reference": "ARTIST (SAO того же сеанса)",
+   "origin": "архив NOAA NCEI, проверочная часть корпуса статьи",
+   "sessions": [
+    {
+     "id": "RO041_2022146073000",
+     "station": "RO041",
+     "time": "2022-05-26T07:30:00",
+     "note": "RO041 утро",
+     "files": [
+      {
+       "name": "RO041_2022146073000.SBF",
+       "size": 110592,
+       "from": "data/corpus/RO041/2022/146/ionogram/RO041_2022146073000.SBF"
+      },
+      {
+       "name": "RO041_2022146073000.SAO",
+       "size": 9330,
+       "from": "data/corpus/RO041/2022/146/scaled/RO041_2022146073000.SAO"
+      }
+     ],
+     "station_name": "Rome",
+     "reference": {
+      "foF2": 9.4,
+      "foE": 3.16,
+      "foEs": 4.4,
+      "hF": 268
+     }
+    },
+    {
+     "id": "RO041_2022171123000",
+     "station": "RO041",
+     "time": "2022-06-20T12:30:00",
+     "note": "RO041 полдень: F1 и E",
+     "files": [
+      {
+       "name": "RO041_2022171123000.SBF",
+       "size": 110592,
+       "from": "data/corpus/RO041/2022/171/ionogram/RO041_2022171123000.SBF"
+      },
+      {
+       "name": "RO041_2022171123000.SAO",
+       "size": 8971,
+       "from": "data/corpus/RO041/2022/171/scaled/RO041_2022171123000.SAO"
+      }
+     ],
+     "station_name": "Rome",
+     "reference": {
+      "foF2": 9.32,
+      "foF1": 4.96,
+      "foE": 3.26,
+      "foEs": 4.7,
+      "hF": 288
+     }
+    },
+    {
+     "id": "RO041_2022148154500",
+     "station": "RO041",
+     "time": "2022-05-28T15:45:00",
+     "note": "RO041 день: спорадический E",
+     "files": [
+      {
+       "name": "RO041_2022148154500.SBF",
+       "size": 110592,
+       "from": "data/corpus/RO041/2022/148/ionogram/RO041_2022148154500.SBF"
+      },
+      {
+       "name": "RO041_2022148154500.SAO",
+       "size": 7889,
+       "from": "data/corpus/RO041/2022/148/scaled/RO041_2022148154500.SAO"
+      }
+     ],
+     "station_name": "Rome",
+     "reference": {
+      "foF2": 6.28,
+      "foF1": 4.52,
+      "foE": 2.86,
+      "foEs": 3.15,
+      "hF": 220
+     }
+    },
+    {
+     "id": "RO041_2022146201500",
+     "station": "RO041",
+     "time": "2022-05-26T20:15:00",
+     "note": "RO041 вечер",
+     "files": [
+      {
+       "name": "RO041_2022146201500.SBF",
+       "size": 110592,
+       "from": "data/corpus/RO041/2022/146/ionogram/RO041_2022146201500.SBF"
+      },
+      {
+       "name": "RO041_2022146201500.SAO",
+       "size": 9392,
+       "from": "data/corpus/RO041/2022/146/scaled/RO041_2022146201500.SAO"
+      }
+     ],
+     "station_name": "Rome",
+     "reference": {
+      "foF2": 9.4,
+      "foEs": 6.85,
+      "hF": 260
+     }
+    },
+    {
+     "id": "RO041_2022149233000",
+     "station": "RO041",
+     "time": "2022-05-29T23:30:00",
+     "note": "RO041 ночь",
+     "files": [
+      {
+       "name": "RO041_2022149233000.SBF",
+       "size": 110592,
+       "from": "data/corpus/RO041/2022/149/ionogram/RO041_2022149233000.SBF"
+      },
+      {
+       "name": "RO041_2022149233000.SAO",
+       "size": 8006,
+       "from": "data/corpus/RO041/2022/149/scaled/RO041_2022149233000.SAO"
+      }
+     ],
+     "station_name": "Rome",
+     "reference": {
+      "foF2": 5.8,
+      "hF": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "parus-a",
+   "title": "«Парус-А»: .bin + паспорт + разметка",
+   "input": "<id>.bin — сырая ионограмма, <id>.csv — паспорт сеанса",
+   "reference": "автоскейлинг «Паруса» (<id>_sc.csv, следы <id>_trace_*.bin)",
+   "origin": "ИПГ, станция 34502; тестовый период E7 (2024–2025) и 2018–2019",
+   "sessions": [
+    {
+     "id": "454507",
+     "station": "34502",
+     "time": "2024-04-04T11:00:00",
+     "note": "день, весна 2024",
+     "files": [
+      {
+       "name": "454507.bin",
+       "size": 29428,
+       "from": "data/parus/zips/2024.zip:2024/454507.bin"
+      },
+      {
+       "name": "454507.csv",
+       "size": 389,
+       "from": "data/parus/zips/2024.zip:2024/454507.csv"
+      },
+      {
+       "name": "454507_sc.csv",
+       "size": 1545,
+       "from": "data/parus/zips/2024.zip:2024/454507_sc.csv"
+      },
+      {
+       "name": "454507_trace_Eo.bin",
+       "size": 56,
+       "from": "data/parus/zips/2024.zip:2024/454507_trace_Eo.bin"
+      },
+      {
+       "name": "454507_trace_F1o.bin",
+       "size": 80,
+       "from": "data/parus/zips/2024.zip:2024/454507_trace_F1o.bin"
+      },
+      {
+       "name": "454507_trace_F2o.bin",
+       "size": 104,
+       "from": "data/parus/zips/2024.zip:2024/454507_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 10.13,
+      "foF1": 5.02,
+      "foE": 3.33,
+      "hF": 209
+     }
+    },
+    {
+     "id": "462624",
+     "station": "34502",
+     "time": "2024-07-09T12:30:00",
+     "note": "летний полдень 2024",
+     "files": [
+      {
+       "name": "462624.bin",
+       "size": 20857,
+       "from": "data/parus/zips/2024.zip:2024/462624.bin"
+      },
+      {
+       "name": "462624.csv",
+       "size": 389,
+       "from": "data/parus/zips/2024.zip:2024/462624.csv"
+      },
+      {
+       "name": "462624_sc.csv",
+       "size": 1664,
+       "from": "data/parus/zips/2024.zip:2024/462624_sc.csv"
+      },
+      {
+       "name": "462624_trace_Eo.bin",
+       "size": 56,
+       "from": "data/parus/zips/2024.zip:2024/462624_trace_Eo.bin"
+      },
+      {
+       "name": "462624_trace_F1o.bin",
+       "size": 96,
+       "from": "data/parus/zips/2024.zip:2024/462624_trace_F1o.bin"
+      },
+      {
+       "name": "462624_trace_F2o.bin",
+       "size": 96,
+       "from": "data/parus/zips/2024.zip:2024/462624_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 6.86,
+      "foF1": 5.34,
+      "foE": 3.7,
+      "foEs": 4.3,
+      "hF": 212
+     }
+    },
+    {
+     "id": "471436",
+     "station": "34502",
+     "time": "2024-10-10T18:15:00",
+     "note": "вечер, осень 2024",
+     "files": [
+      {
+       "name": "471436.bin",
+       "size": 26381,
+       "from": "data/parus/zips/2024.zip:2024/471436.bin"
+      },
+      {
+       "name": "471436.csv",
+       "size": 389,
+       "from": "data/parus/zips/2024.zip:2024/471436.csv"
+      },
+      {
+       "name": "471436_sc.csv",
+       "size": 1867,
+       "from": "data/parus/zips/2024.zip:2024/471436_sc.csv"
+      },
+      {
+       "name": "471436_trace_F2o.bin",
+       "size": 72,
+       "from": "data/parus/zips/2024.zip:2024/471436_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 4.25,
+      "foE": 2.31,
+      "foEs": 3.9,
+      "hF": 506
+     }
+    },
+    {
+     "id": "482009",
+     "station": "34502",
+     "time": "2025-01-28T22:00:00",
+     "note": "ночь, зима 2025",
+     "files": [
+      {
+       "name": "482009.bin",
+       "size": 22669,
+       "from": "data/parus/zips/2025.zip:2025/482009.bin"
+      },
+      {
+       "name": "482009.csv",
+       "size": 389,
+       "from": "data/parus/zips/2025.zip:2025/482009.csv"
+      },
+      {
+       "name": "482009_sc.csv",
+       "size": 1717,
+       "from": "data/parus/zips/2025.zip:2025/482009_sc.csv"
+      },
+      {
+       "name": "482009_trace_F2o.bin",
+       "size": 80,
+       "from": "data/parus/zips/2025.zip:2025/482009_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 3.26,
+      "hF": 320
+     }
+    },
+    {
+     "id": "303734",
+     "station": "34502",
+     "time": "2019-12-06T10:00:00",
+     "note": "2019, период со сменой режима «Паруса» (провалы сети статьи)",
+     "files": [
+      {
+       "name": "303734.bin",
+       "size": 18143,
+       "from": "data/parus/zips/2019.zip:2019/303734.bin"
+      },
+      {
+       "name": "303734.csv",
+       "size": 389,
+       "from": "data/parus/zips/2019.zip:2019/303734.csv"
+      },
+      {
+       "name": "303734_sc.csv",
+       "size": 1125,
+       "from": "data/parus/zips/2019.zip:2019/303734_sc.csv"
+      },
+      {
+       "name": "303734_trace_Eo.bin",
+       "size": 48,
+       "from": "data/parus/zips/2019.zip:2019/303734_trace_Eo.bin"
+      },
+      {
+       "name": "303734_trace_F2o.bin",
+       "size": 104,
+       "from": "data/parus/zips/2019.zip:2019/303734_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 4.45,
+      "foE": 2.16,
+      "foEs": 2.51,
+      "hF": 200
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture-ipg",
+   "title": "Картинка ИПГ + разметка «Паруса»",
+   "input": "PNG с ipg.geospace.ru (те же сеансы, что parus-a)",
+   "reference": "автоскейлинг «Паруса» того же сеанса (_sc.csv переименован под имя картинки)",
+   "origin": "ipg.geospace.ru; тестовый период E7",
+   "sessions": [
+    {
+     "id": "34502-20240404110000",
+     "station": "34502",
+     "time": "2024-04-04T11:00:00",
+     "note": "день, весна 2024 (сеанс «Паруса» 454507)",
+     "files": [
+      {
+       "name": "34502-20240404110000.png",
+       "size": 15200,
+       "from": "data/e7/raw/ipg-pics-ig/34502/2024/34502-20240404110000.png"
+      },
+      {
+       "name": "34502-20240404110000_sc.csv",
+       "size": 1545,
+       "from": "data/parus/zips/2024.zip:2024/454507_sc.csv"
+      },
+      {
+       "name": "34502-20240404110000_trace_Eo.bin",
+       "size": 56,
+       "from": "data/parus/zips/2024.zip:2024/454507_trace_Eo.bin"
+      },
+      {
+       "name": "34502-20240404110000_trace_F1o.bin",
+       "size": 80,
+       "from": "data/parus/zips/2024.zip:2024/454507_trace_F1o.bin"
+      },
+      {
+       "name": "34502-20240404110000_trace_F2o.bin",
+       "size": 104,
+       "from": "data/parus/zips/2024.zip:2024/454507_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 10.13,
+      "foF1": 5.02,
+      "foE": 3.33,
+      "hF": 209
+     }
+    },
+    {
+     "id": "34502-20240709123000",
+     "station": "34502",
+     "time": "2024-07-09T12:30:00",
+     "note": "летний полдень 2024 (сеанс «Паруса» 462624)",
+     "files": [
+      {
+       "name": "34502-20240709123000.png",
+       "size": 13425,
+       "from": "data/e7/raw/ipg-pics-ig/34502/2024/34502-20240709123000.png"
+      },
+      {
+       "name": "34502-20240709123000_sc.csv",
+       "size": 1664,
+       "from": "data/parus/zips/2024.zip:2024/462624_sc.csv"
+      },
+      {
+       "name": "34502-20240709123000_trace_Eo.bin",
+       "size": 56,
+       "from": "data/parus/zips/2024.zip:2024/462624_trace_Eo.bin"
+      },
+      {
+       "name": "34502-20240709123000_trace_F1o.bin",
+       "size": 96,
+       "from": "data/parus/zips/2024.zip:2024/462624_trace_F1o.bin"
+      },
+      {
+       "name": "34502-20240709123000_trace_F2o.bin",
+       "size": 96,
+       "from": "data/parus/zips/2024.zip:2024/462624_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 6.86,
+      "foF1": 5.34,
+      "foE": 3.7,
+      "foEs": 4.3,
+      "hF": 212
+     }
+    },
+    {
+     "id": "34502-20241010181500",
+     "station": "34502",
+     "time": "2024-10-10T18:15:00",
+     "note": "вечер, осень 2024 (сеанс «Паруса» 471436)",
+     "files": [
+      {
+       "name": "34502-20241010181500.png",
+       "size": 14317,
+       "from": "data/e7/raw/ipg-pics-ig/34502/2024/34502-20241010181500.png"
+      },
+      {
+       "name": "34502-20241010181500_sc.csv",
+       "size": 1867,
+       "from": "data/parus/zips/2024.zip:2024/471436_sc.csv"
+      },
+      {
+       "name": "34502-20241010181500_trace_F2o.bin",
+       "size": 72,
+       "from": "data/parus/zips/2024.zip:2024/471436_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 4.25,
+      "foE": 2.31,
+      "foEs": 3.9,
+      "hF": 506
+     }
+    },
+    {
+     "id": "34502-20250128220000",
+     "station": "34502",
+     "time": "2025-01-28T22:00:00",
+     "note": "ночь, зима 2025 (сеанс «Паруса» 482009)",
+     "files": [
+      {
+       "name": "34502-20250128220000.png",
+       "size": 13859,
+       "from": "data/e7/raw/ipg-pics-ig/34502/2025/34502-20250128220000.png"
+      },
+      {
+       "name": "34502-20250128220000_sc.csv",
+       "size": 1717,
+       "from": "data/parus/zips/2025.zip:2025/482009_sc.csv"
+      },
+      {
+       "name": "34502-20250128220000_trace_F2o.bin",
+       "size": 80,
+       "from": "data/parus/zips/2025.zip:2025/482009_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 3.26,
+      "hF": 320
+     }
+    },
+    {
+     "id": "34502-20191206100000",
+     "station": "34502",
+     "time": "2019-12-06T10:00:00",
+     "note": "2019, период со сменой режима «Паруса» (провалы сети статьи) (сеанс «Паруса» 303734)",
+     "files": [
+      {
+       "name": "34502-20191206100000.png",
+       "size": 12618,
+       "from": "data/e7/raw/ipg-pics-ig/34502/2019/34502-20191206100000.png"
+      },
+      {
+       "name": "34502-20191206100000_sc.csv",
+       "size": 1125,
+       "from": "data/parus/zips/2019.zip:2019/303734_sc.csv"
+      },
+      {
+       "name": "34502-20191206100000_trace_Eo.bin",
+       "size": 48,
+       "from": "data/parus/zips/2019.zip:2019/303734_trace_Eo.bin"
+      },
+      {
+       "name": "34502-20191206100000_trace_F2o.bin",
+       "size": 104,
+       "from": "data/parus/zips/2019.zip:2019/303734_trace_F2o.bin"
+      }
+     ],
+     "station_name": "Троицк (ИЗМИРАН), «Парус-А»",
+     "reference": {
+      "foF2": 4.45,
+      "foE": 2.16,
+      "foEs": 2.51,
+      "hF": 200
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture-giro",
+   "title": "Картинка портала GIRO DIDBase + SAO",
+   "input": "PNG портала DIDBase (макет Lowell, 900×600)",
+   "reference": "ARTIST (SAO того же сеанса, переименован под имя картинки)",
+   "origin": "GIRO, Lowell DIDBase; тест E7: DB049 2016 и станция IR352, которой не было в обучении",
+   "sessions": [
+    {
+     "id": "DB049-2016-07-07T11-20-02",
+     "station": "DB049",
+     "time": "2016-07-07T11:20:02",
+     "note": "DB049 летний день",
+     "files": [
+      {
+       "name": "DB049-2016-07-07T11-20-02.png",
+       "size": 47872,
+       "from": "data/e7/raw/Digisonde/giro.uml.edu/DB049/2016/7/DB049-2016-07-07T11-20-02.png"
+      },
+      {
+       "name": "DB049-2016-07-07T11-20-02.SAO",
+       "size": 7441,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/189/scaled/DB049_2016189112002.SAO"
+      }
+     ],
+     "sao_original": "DB049_2016189112002.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 5.72,
+      "foF1": 4.42,
+      "foE": 3.21,
+      "foEs": 6.25,
+      "hF": 229
+     }
+    },
+    {
+     "id": "DB049-2016-12-12T13-50-02",
+     "station": "DB049",
+     "time": "2016-12-12T13:50:02",
+     "note": "DB049 зимний день",
+     "files": [
+      {
+       "name": "DB049-2016-12-12T13-50-02.png",
+       "size": 48572,
+       "from": "data/e7/raw/Digisonde/giro.uml.edu/DB049/2016/12/DB049-2016-12-12T13-50-02.png"
+      },
+      {
+       "name": "DB049-2016-12-12T13-50-02.SAO",
+       "size": 4530,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/347/scaled/DB049_2016347135002.SAO"
+      }
+     ],
+     "sao_original": "DB049_2016347135002.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 6.15,
+      "foE": 2.01,
+      "foEs": 2.8,
+      "hF": 214
+     }
+    },
+    {
+     "id": "DB049-2016-07-26T23-05-02",
+     "station": "DB049",
+     "time": "2016-07-26T23:05:02",
+     "note": "DB049 ночь",
+     "files": [
+      {
+       "name": "DB049-2016-07-26T23-05-02.png",
+       "size": 50497,
+       "from": "data/e7/raw/Digisonde/giro.uml.edu/DB049/2016/7/DB049-2016-07-26T23-05-02.png"
+      },
+      {
+       "name": "DB049-2016-07-26T23-05-02.SAO",
+       "size": 5634,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/208/scaled/DB049_2016208230502.SAO"
+      }
+     ],
+     "sao_original": "DB049_2016208230502.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 3.35,
+      "foEs": 1.9,
+      "hF": 254
+     }
+    },
+    {
+     "id": "IR352-2011-08-03T05-15-00",
+     "station": "IR352",
+     "time": "2011-08-03T05:15:00",
+     "note": "IR352 Иркутск: станции не было в обучении, точность ниже (отчёт E7, H2)",
+     "files": [
+      {
+       "name": "IR352-2011-08-03T05-15-00.png",
+       "size": 57441,
+       "from": "data/e7/raw/Digisonde/giro.uml.edu/IR352/2011/8/IR352-2011-08-03T05-15-00.png"
+      },
+      {
+       "name": "IR352-2011-08-03T05-15-00.SAO",
+       "size": 6374,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/IR352/2011/individual/215/scaled/IR352_2011215051500.SAO"
+      }
+     ],
+     "sao_original": "IR352_2011215051500.SAO",
+     "station_name": "Irkutsk",
+     "reference": {
+      "foF2": 7.16,
+      "foF1": 4.52,
+      "foE": 3.14,
+      "foEs": 3.76,
+      "hF": 188
+     }
+    },
+    {
+     "id": "IR352-2011-07-04T12-45-00",
+     "station": "IR352",
+     "time": "2011-07-04T12:45:00",
+     "note": "IR352 Иркутск, вечер по местному времени",
+     "files": [
+      {
+       "name": "IR352-2011-07-04T12-45-00.png",
+       "size": 55789,
+       "from": "data/e7/raw/Digisonde/giro.uml.edu/IR352/2011/7/IR352-2011-07-04T12-45-00.png"
+      },
+      {
+       "name": "IR352-2011-07-04T12-45-00.SAO",
+       "size": 6558,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/IR352/2011/individual/185/scaled/IR352_2011185124500.SAO"
+      }
+     ],
+     "sao_original": "IR352_2011185124500.SAO",
+     "station_name": "Irkutsk",
+     "reference": {
+      "foF2": 7.16,
+      "foF1": 2.76,
+      "foE": 1.86,
+      "foEs": 2.4,
+      "hF": 232
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture-ion2png",
+   "title": "Картинка NOAA Ion2Png + SAO",
+   "input": "PNG …_IO.PNG из архива NOAA (макет Lowell)",
+   "reference": "ARTIST (SAO того же сеанса)",
+   "origin": "архив NOAA NCEI, DB049 (Дурб, Бельгия); тест E7: 2015–2016",
+   "sessions": [
+    {
+     "id": "DB049_2015242123502",
+     "station": "DB049",
+     "time": "2015-08-30T12:35:02",
+     "note": "DB049 2015, день",
+     "files": [
+      {
+       "name": "DB049_2015242123502_IO.PNG",
+       "size": 39586,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2015/individual/242/image/DB049_2015242123502_IO.PNG"
+      },
+      {
+       "name": "DB049_2015242123502.SAO",
+       "size": 7288,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2015/individual/242/scaled/DB049_2015242123502.SAO"
+      }
+     ],
+     "sao_original": "DB049_2015242123502.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 6.25,
+      "foE": 3.36,
+      "foEs": 3.45,
+      "hF": 288
+     }
+    },
+    {
+     "id": "DB049_2015203061502",
+     "station": "DB049",
+     "time": "2015-07-22T06:15:02",
+     "note": "DB049 2015, утро",
+     "files": [
+      {
+       "name": "DB049_2015203061502_IO.PNG",
+       "size": 39153,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2015/individual/203/image/DB049_2015203061502_IO.PNG"
+      },
+      {
+       "name": "DB049_2015203061502.SAO",
+       "size": 7286,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2015/individual/203/scaled/DB049_2015203061502.SAO"
+      }
+     ],
+     "sao_original": "DB049_2015203061502.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 5.2,
+      "foE": 2.66,
+      "foEs": 3.25,
+      "hF": 221
+     }
+    },
+    {
+     "id": "DB049_2016212175502",
+     "station": "DB049",
+     "time": "2016-07-30T17:55:02",
+     "note": "DB049 2016, вечер",
+     "files": [
+      {
+       "name": "DB049_2016212175502_IO.PNG",
+       "size": 40409,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/212/image/DB049_2016212175502_IO.PNG"
+      },
+      {
+       "name": "DB049_2016212175502.SAO",
+       "size": 6247,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/212/scaled/DB049_2016212175502.SAO"
+      }
+     ],
+     "sao_original": "DB049_2016212175502.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 4.72,
+      "foF1": 3.42,
+      "foE": 2.21,
+      "foEs": 3.0,
+      "hF": 238
+     }
+    },
+    {
+     "id": "DB049_2016187223502",
+     "station": "DB049",
+     "time": "2016-07-05T22:35:02",
+     "note": "DB049 2016, ночь",
+     "files": [
+      {
+       "name": "DB049_2016187223502_IO.PNG",
+       "size": 43415,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/187/image/DB049_2016187223502_IO.PNG"
+      },
+      {
+       "name": "DB049_2016187223502.SAO",
+       "size": 5464,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/187/scaled/DB049_2016187223502.SAO"
+      }
+     ],
+     "sao_original": "DB049_2016187223502.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 4.7,
+      "hF": 208
+     }
+    },
+    {
+     "id": "DB049_2016215155502",
+     "station": "DB049",
+     "time": "2016-08-02T15:55:02",
+     "note": "DB049 2016, возмущённые сутки",
+     "files": [
+      {
+       "name": "DB049_2016215155502_IO.PNG",
+       "size": 40411,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/215/image/DB049_2016215155502_IO.PNG"
+      },
+      {
+       "name": "DB049_2016215155502.SAO",
+       "size": 6728,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/DB049/2016/individual/215/scaled/DB049_2016215155502.SAO"
+      }
+     ],
+     "sao_original": "DB049_2016215155502.SAO",
+     "station_name": "Dourbes",
+     "reference": {
+      "foF2": 4.95,
+      "foE": 2.91,
+      "hF": 201
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture-dias",
+   "title": "Картинка NOAA DIAS + SAO",
+   "input": "PNG …_IO.PNG из архива NOAA (макет DIAS, MO155)",
+   "reference": "ARTIST (SAO ближайшего сеанса, ≤ 60 с; переименован под имя картинки)",
+   "origin": "архив NOAA NCEI, MO155 (Москва); тест E7 (снимки 2018–2019)",
+   "sessions": [
+    {
+     "id": "MO155_2018236094500",
+     "station": "MO155",
+     "time": "2018-08-24T09:45:00",
+     "note": "MO155 2018, день",
+     "files": [
+      {
+       "name": "MO155_2018236094500_IO.PNG",
+       "size": 30601,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2018/individual/236/image/MO155_2018236094500_IO.PNG"
+      },
+      {
+       "name": "MO155_2018236094500.SAO",
+       "size": 7949,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2018/individual/236/scaled/MO155_2018236094600.SAO"
+      }
+     ],
+     "sao_original": "MO155_2018236094600.SAO",
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 5.06,
+      "foF1": 4.39,
+      "foE": 3.09,
+      "foEs": 3.25,
+      "hF": 185
+     }
+    },
+    {
+     "id": "MO155_2019153114500",
+     "station": "MO155",
+     "time": "2019-06-02T11:45:00",
+     "note": "MO155 2019, летний полдень",
+     "files": [
+      {
+       "name": "MO155_2019153114500_IO.PNG",
+       "size": 32299,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2019/individual/153/image/MO155_2019153114500_IO.PNG"
+      },
+      {
+       "name": "MO155_2019153114500.SAO",
+       "size": 7781,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2019/individual/153/scaled/MO155_2019153114600.SAO"
+      }
+     ],
+     "sao_original": "MO155_2019153114600.SAO",
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 4.79,
+      "foF1": 4.04,
+      "foE": 2.63,
+      "foEs": 3.85,
+      "hF": 228
+     }
+    },
+    {
+     "id": "MO155_2018202164500",
+     "station": "MO155",
+     "time": "2018-07-21T16:45:00",
+     "note": "MO155 2018, вечер",
+     "files": [
+      {
+       "name": "MO155_2018202164500_IO.PNG",
+       "size": 39104,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2018/individual/202/image/MO155_2018202164500_IO.PNG"
+      },
+      {
+       "name": "MO155_2018202164500.SAO",
+       "size": 8328,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2018/individual/202/scaled/MO155_2018202164600.SAO"
+      }
+     ],
+     "sao_original": "MO155_2018202164600.SAO",
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 4.58,
+      "foE": 1.93,
+      "foEs": 3.96,
+      "hF": 315
+     }
+    },
+    {
+     "id": "MO155_2019125014500",
+     "station": "MO155",
+     "time": "2019-05-05T01:45:00",
+     "note": "MO155 2019, ночь",
+     "files": [
+      {
+       "name": "MO155_2019125014500_IO.PNG",
+       "size": 28964,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2019/individual/125/image/MO155_2019125014500_IO.PNG"
+      },
+      {
+       "name": "MO155_2019125014500.SAO",
+       "size": 6412,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2019/individual/125/scaled/MO155_2019125014600.SAO"
+      }
+     ],
+     "sao_original": "MO155_2019125014600.SAO",
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 2.66,
+      "foE": 1.23,
+      "hF": 255
+     }
+    },
+    {
+     "id": "MO155_2018238101500",
+     "station": "MO155",
+     "time": "2018-08-26T10:15:00",
+     "note": "MO155 2018, возмущённые сутки",
+     "files": [
+      {
+       "name": "MO155_2018238101500_IO.PNG",
+       "size": 26421,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2018/individual/238/image/MO155_2018238101500_IO.PNG"
+      },
+      {
+       "name": "MO155_2018238101500.SAO",
+       "size": 4860,
+       "from": "data/e7/raw/Digisonde/ftp.ngdc.noaa.gov/MO155/2018/individual/238/scaled/MO155_2018238101600.SAO"
+      }
+     ],
+     "sao_original": "MO155_2018238101600.SAO",
+     "station_name": "Moscow",
+     "reference": {
+      "foF2": 3.54,
+      "foE": 2.74,
+      "hF": 198
+     }
+    }
+   ]
+  }
+ ]
+}
