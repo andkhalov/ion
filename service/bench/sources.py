@@ -13,7 +13,7 @@
 |Δ| ≤ max(0,1 МГц; 2 %) (допуск РД), доля |Δ| > max(0,5 МГц; 5 %) (грубые), медиана |Δh′F|, доля
 сцен, отбракованных онтологией (GraphDB), время на ионограмму.
 
-Запуск (из service/): .venv/bin/python -m bench.sources [--procs 6] → local/bench/sources.json
+Запуск (из service/): .venv/bin/python -m bench.sources [--procs 6] [--weights W --out J] → local/bench/sources.json
 """
 from __future__ import annotations
 
@@ -280,16 +280,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--procs", type=int, default=6)
     ap.add_argument("--only", default="", help="через запятую: noaa_png,giro_png,parus (parus включает ipg_png и colocated)")
+    ap.add_argument("--weights", default=str(config.WEIGHTS), help="веса сети (по умолчанию — сервиса; E7 — runs/E7/<прогон>/weights.pt)")
+    ap.add_argument("--out", default=str(OUT), help="сводка (по умолчанию local/bench/sources.json)")
     a = ap.parse_args()
     only = set(a.only.split(",")) if a.only else {"noaa_png", "giro_png", "parus"}
-    eng = Engine(ontology=False)
-    res = json.loads(OUT.read_text()) if OUT.exists() else {}
-    res["weights"] = str(config.WEIGHTS)
+    out = Path(a.out)
+    eng = Engine(weights=a.weights, ontology=False)
+    res = json.loads(out.read_text()) if out.exists() else {}
+    res["weights"] = str(a.weights)
 
     def dump(key):
         print(key, json.dumps(res[key], ensure_ascii=False), flush=True)
-        OUT.parent.mkdir(parents=True, exist_ok=True)
-        OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1,
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(res, ensure_ascii=False, indent=1,
                                   default=lambda v: None if isinstance(v, float) and math.isnan(v) else str(v)))
 
     with get_context("spawn").Pool(a.procs, initializer=_init) as pool:
@@ -304,7 +307,7 @@ def main():
             dump("ipg_png")
             res["colocated"] = colocated_eval(eng, pc or {})
             dump("colocated")
-    print("→", OUT)
+    print("→", out)
 
 
 if __name__ == "__main__":
