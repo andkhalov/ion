@@ -123,6 +123,65 @@ def hypotheses(main: dict, control: dict, start_bench: dict | None) -> dict:
     return res
 
 
+SET_RU = {"giro:test": "GIRO DB049 2016", "giro:test_station": "GIRO IR352 (новая станция)",
+          "ion2png:test": "Ion2Png DB049 2015–2016", "dias:test": "DIAS MO155 2018–2021",
+          "parus:test": "«Парус» 2024–2025", "parus:test_regime": "«Парус» окт.–дек. 2018, 2019",
+          "ipg:test": "ИПГ 2024–2025", "ipg:test_regime": "ИПГ окт.–дек. 2018, 2019",
+          "rsf:val4000": "RSF, проверочная статьи", "rsf:holdout3699": "RSF, отложенный период"}
+# категориальные слоты 1–3 эталонной палитры (проверены валидатором dataviz на всех парах); форма маркера —
+# второй признак (печать в оттенках серого, контраст бирюзового < 3:1 — к рисунку прилагается таблица §3)
+SERIES = [("start", "сеть статьи", "#2a78d6", "o"), ("main", "E7 с логарифмическим штрафом", "#eb6834", "s"),
+          ("control", "E7 без штрафа", "#1baf7a", "^")]
+INK, INK2, GRID = "#0b0b0b", "#52514e", "#e1e0d9"
+
+
+def figure(main: dict, control: dict, out: Path) -> Path:
+    """Медиана |ΔfoF2| (95 % бутстреп по суткам) и доля грубых по тестовым наборам: сеть статьи и варианты E7."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+    T, C = main["test"], (control or {}).get("test") or {}
+    names = [n for n in SET_RU if n in T] + [n for n in T if n not in SET_RU]
+    y = np.arange(len(names))[::-1].astype(float)
+    fig, ax = plt.subplots(1, 2, figsize=(6.9, 0.34 * len(names) + 1.4), sharey=True, gridspec_kw={"width_ratios": [3, 2], "wspace": 0.06})
+    for key, label, color, marker in SERIES:
+        dy = {"start": 0.22, "main": 0.0, "control": -0.22}[key]
+        for k, n in enumerate(names):
+            e = T[n]["start"] if key == "start" else T[n]["e7"] if key == "main" else (C.get(n) or {}).get("e7")
+            if not e or not np.isfinite(e.get("foF2_med", np.nan)):
+                continue
+            yy = y[k] + dy
+            lo, hi = e["foF2_ci"]
+            if np.isfinite(lo) and np.isfinite(hi):
+                ax[0].plot([lo, hi], [yy, yy], color=color, lw=1.6, solid_capstyle="round", zorder=2)
+            kw = dict(marker=marker, ms=6, color=color, mec=INK, mew=0.6, ls="none", zorder=3)
+            ax[0].plot([e["foF2_med"]], [yy], label=label if k == 0 else None, **kw)
+            ax[1].plot([100 * e["gross_share"]], [yy], **kw)
+    ax[0].set_xscale("log")
+    ticks = [0.03, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0]
+    ax[0].xaxis.set_major_locator(FixedLocator(ticks)); ax[0].xaxis.set_minor_locator(NullLocator())
+    ax[0].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+    ax[0].axvline(0.11, color=INK2, lw=0.8, ls=(0, (3, 3)), zorder=1)
+    ax[0].text(0.112, y[0] + 0.55, "шаг решётки 0,11 МГц", color=INK2, fontsize=7, va="bottom")
+    ax[1].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+    ax[0].set_xlabel("медиана |ΔfoF2|, МГц (95 %, бутстреп по суткам)", fontsize=8, color=INK)
+    ax[1].set_xlabel("грубых расхождений, %", fontsize=8, color=INK)
+    ax[0].set_yticks(y); ax[0].set_yticklabels([SET_RU.get(n, n) for n in names], fontsize=8, color=INK)
+    ax[0].set_ylim(y.min() - 0.6, y.max() + 0.9)
+    for a_ in ax:
+        a_.grid(axis="x", color=GRID, lw=0.6, zorder=0)
+        a_.tick_params(axis="x", labelsize=7, colors=INK2, length=0); a_.tick_params(axis="y", length=0)
+        for side in ("top", "right", "left"):
+            a_.spines[side].set_visible(False)
+        a_.spines["bottom"].set_color(GRID)
+    ax[0].legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, frameon=False, fontsize=8, handletextpad=0.3, columnspacing=1.2)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, bbox_inches="tight", facecolor="#fcfcfb")
+    plt.close(fig)
+    return out
+
+
 def fmt_ci(ci, nd=3) -> str:
     return f"[{ci[0]:.{nd}f}; {ci[1]:.{nd}f}]"
 
@@ -153,6 +212,8 @@ def main():
                                                                      ensure_ascii=False, default=float)[:600])
     (E7 / "report.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     print("\n→", E7 / "report.json")
+    if m["test"]:
+        print("→", figure(m, c, ROOT / "figures/e7_sources.png"))
 
 
 if __name__ == "__main__":
