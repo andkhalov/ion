@@ -15,6 +15,7 @@ links:
   - 07-experiment-report.md
   - 08-theses.md
   - 09-finetune.md
+  - 10-finetune-report.md
   - ../service/README.md
   - ../README.md
   - ../pyonto/README.md
@@ -70,3 +71,4 @@ links:
 |---|---|---|
 | — | [`../service/README.md`](../service/README.md), [`../service/docs/`](../service/docs/01-data.md) | сервис ионограмм: анализ хранилища `ionogram`, онтология в GraphDB `scilib_ion`, воспроизведение статьи, бенчмарки источников |
 | Э6 | [`09-finetune.md`](09-finetune.md) | постановка E7: дообучение на картинках (GIRO, Ion2Png, DIAS, ИПГ) и «Парусе-А», полный корпус, гипотезы H1–H6 |
+| — | [`10-finetune-report.md`](10-finetune-report.md) | отчёт E7 (черновик до завершения прогонов): данные и разбиение, метод и отклонения, итоги H1–H6 |
