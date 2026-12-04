@@ -59,8 +59,21 @@ class GraphDB:
         self.base = f"{url.rstrip('/')}/repositories/{repo}"
         self.http = requests.Session()
 
+    def _call(self, method: str, url: str, tries: int = 3, **kw) -> requests.Response:
+        """Запрос с повтором при обрыве соединения: сервер закрывает простаивающие keep-alive соединения, а при
+        перезапуске GraphDB рвёт все (инцидент 2026-12-04). Все вызовы клиента идемпотентны (PUT/DELETE, запросы;
+        POST добавляет множество утверждений — повтор его не меняет)."""
+        for k in range(tries):
+            try:
+                return self.http.request(method, url, **kw)
+            except requests.ConnectionError:
+                if k == tries - 1:
+                    raise
+                self.http.close()
+                time.sleep(1.0 + k)
+
     def _q(self, q: str, accept: str) -> requests.Response:
-        r = self.http.post(self.base, data={"query": q, "infer": "true"}, headers={"Accept": accept}, timeout=120)
+        r = self._call("POST", self.base, data={"query": q, "infer": "true"}, headers={"Accept": accept}, timeout=120)
         if r.status_code != 200:
             raise RuntimeError(f"GraphDB {r.status_code}: {r.text[:300]}")
         return r
@@ -76,7 +89,7 @@ class GraphDB:
         return Graph().parse(data=self._q(q, "application/n-triples").text, format="nt")
 
     def put_graph(self, ctx: URIRef, g: Graph):
-        r = self.http.put(f"{self.base}/rdf-graphs/service?graph={quote(str(ctx), safe='')}",
+        r = self._call("PUT", f"{self.base}/rdf-graphs/service?graph={quote(str(ctx), safe='')}",
                           data=g.serialize(format="nt", encoding="utf-8"),
                           headers={"Content-Type": "application/n-triples"}, timeout=300)
         if r.status_code not in (200, 201, 204):
@@ -84,19 +97,19 @@ class GraphDB:
 
     def add_graph(self, ctx: URIRef, g: Graph):
         """Дописать утверждения в граф (POST протокола Graph Store; PUT — заменяет)."""
-        r = self.http.post(f"{self.base}/rdf-graphs/service?graph={quote(str(ctx), safe='')}",
+        r = self._call("POST", f"{self.base}/rdf-graphs/service?graph={quote(str(ctx), safe='')}",
                            data=g.serialize(format="nt", encoding="utf-8"),
                            headers={"Content-Type": "application/n-triples"}, timeout=120)
         if r.status_code not in (200, 201, 204):
             raise RuntimeError(f"GraphDB POST {ctx}: {r.status_code} {r.text[:300]}")
 
     def drop_graph(self, ctx: URIRef):
-        r = self.http.delete(f"{self.base}/rdf-graphs/service?graph={quote(str(ctx), safe='')}", timeout=120)
+        r = self._call("DELETE", f"{self.base}/rdf-graphs/service?graph={quote(str(ctx), safe='')}", timeout=120)
         if r.status_code not in (200, 204, 404):
             raise RuntimeError(f"GraphDB DELETE {ctx}: {r.status_code} {r.text[:300]}")
 
     def size(self) -> int:
-        return int(self.http.get(f"{self.base}/size", timeout=30).text)
+        return int(self._call("GET", f"{self.base}/size", timeout=30).text)
 
 
 def current_version(db: GraphDB) -> str | None:
