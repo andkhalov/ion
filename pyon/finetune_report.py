@@ -126,13 +126,13 @@ def hypotheses(main: dict, control: dict, start_bench: dict | None) -> dict:
 
 
 SET_RU = {"giro:test": "GIRO DB049 2016", "giro:test_station": "GIRO IR352 (новая станция)",
-          "ion2png:test": "Ion2Png DB049 2015–2016", "dias:test": "DIAS MO155 2018–2021",
+          "ion2png:test": "Ion2Png DB049 2015–2016", "dias:test": "DIAS MO155 2018–2019",
           "parus:test": "«Парус» 2024–2025", "parus:test_regime": "«Парус» окт.–дек. 2018, 2019",
           "ipg:test": "ИПГ 2024–2025", "ipg:test_regime": "ИПГ окт.–дек. 2018, 2019",
           "rsf:val4000": "RSF, проверочная статьи", "rsf:holdout3699": "RSF, отложенный период"}
 # категориальные слоты 1–3 эталонной палитры (проверены валидатором dataviz на всех парах); форма маркера —
 # второй признак (печать в оттенках серого, контраст бирюзового < 3:1 — к рисунку прилагается таблица §3)
-SERIES = [("start", "сеть статьи", "#2a78d6", "o"), ("main", "E7 с логарифмическим штрафом", "#eb6834", "s"),
+SERIES = [("start", "сеть статьи", "#2a78d6", "o"), ("main", "E7 со штрафом", "#eb6834", "s"),
           ("control", "E7 без штрафа", "#1baf7a", "^")]
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e1e0d9"
 
@@ -147,7 +147,10 @@ def figure(main: dict, control: dict, out: Path) -> Path:
     names = [n for n in SET_RU if n in T] + [n for n in T if n not in SET_RU]
     y = np.arange(len(names))[::-1].astype(float)
     fig, ax = plt.subplots(1, 2, figsize=(6.9, 0.34 * len(names) + 1.4), sharey=True, gridspec_kw={"width_ratios": [3, 2], "wspace": 0.06})
+    ep = {"main": (main.get("best") or {}).get("epoch"), "control": ((control or {}).get("best") or {}).get("epoch")}
     for key, label, color, marker in SERIES:
+        if ep.get(key) is not None and np.isfinite(ep[key]):
+            label = f"{label}, эп. {int(ep[key])}"
         dy = {"start": 0.22, "main": 0.0, "control": -0.22}[key]
         for k, n in enumerate(names):
             e = T[n]["start"] if key == "start" else T[n]["e7"] if key == "main" else (C.get(n) or {}).get("e7")
@@ -161,7 +164,7 @@ def figure(main: dict, control: dict, out: Path) -> Path:
             ax[0].plot([e["foF2_med"]], [yy], label=label if k == 0 else None, **kw)
             ax[1].plot([100 * e["gross_share"]], [yy], **kw)
     ax[0].set_xscale("log")
-    ticks = [0.03, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0]
+    ticks = [0.03, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0]
     ax[0].xaxis.set_major_locator(FixedLocator(ticks)); ax[0].xaxis.set_minor_locator(NullLocator())
     ax[0].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
     ax[0].axvline(0.11, color=INK2, lw=0.8, ls=(0, (3, 3)), zorder=1)
