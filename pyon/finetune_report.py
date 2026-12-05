@@ -5,7 +5,9 @@ finetune_report.py — сводка E7 по гипотезам H1–H6 (research
 и runs/E7/start/bench_sources.json (сеть статьи на тех же наборах бенчмарка сервиса); печатает таблицы markdown,
 пишет runs/E7/report.json. Решение по гипотезе — «да», «нет» или «нет данных».
 
-Запуск: python -m pyon.finetune_report [--main u_lognorm] [--control u_base]
+Запуск: python -m pyon.finetune_report [--main u_lognorm] [--control u_base] [--out …json] [--fig …png | --fig '']
+Дополнительное сравнение при равном числе эпох (research/10-finetune-report.md §4, H6): --main u_lognorm_last
+(последняя эпоха прогона u_lognorm) --out runs/E7/report_last.json --fig ''.
 """
 from __future__ import annotations
 
@@ -190,6 +192,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--main", default="u_lognorm")
     ap.add_argument("--control", default="u_base")
+    ap.add_argument("--out", default=str(E7 / "report.json"), help="куда писать сводку")
+    ap.add_argument("--fig", default=str(ROOT / "figures/e7_sources.png"), help="рисунок по наборам; '' — без рисунка")
     a = ap.parse_args()
     m, c = load(a.main), load(a.control)
     sb = load("start")["bench"]
@@ -210,10 +214,11 @@ def main():
     for h, v in res["hypotheses"].items():
         print(f"- **{h}**: {verdict(v.get('ok'))} — " + json.dumps({k: v[k] for k in v if k not in ('ok', 'per_set', 'sets')},
                                                                      ensure_ascii=False, default=float)[:600])
-    (E7 / "report.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
-    print("\n→", E7 / "report.json")
-    if m["test"]:
-        print("→", figure(m, c, ROOT / "figures/e7_sources.png"))
+    out = Path(a.out)
+    out.write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    print("\n→", out)
+    if m["test"] and a.fig:
+        print("→", figure(m, c, Path(a.fig)))
 
 
 if __name__ == "__main__":
