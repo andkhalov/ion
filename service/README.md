@@ -119,6 +119,6 @@ API: `POST /api/analyze` (multipart `files`), `GET /api/result/<id>` (JSON с д
 | `analysis/` | опись хранилища `ionogram` (`s3io`, `inventory`, `parus_inventory`) |
 | `bench/` | воспроизведение статьи, сбор выборок, бенчмарк источников |
 | `deploy/django/` | приложение `ion` для сайта (установлено: scilibai.ru `site/ion`) |
-| `samples/` | образцы входов (README и опись в git; файлы собираются из корпуса) |
+| `samples/` | образцы входов: 7 форматов × 5 сеансов с эталоном, README и опись `samples.json` (в git с 2026-12-05; пересборка из корпуса — `python -m ionsvc.samples build`) |
 | `docs/` | анализ данных, онтология в GraphDB, бенчмарки |
 | `local/` (вне git) | результаты, журналы, выборки, временные файлы |

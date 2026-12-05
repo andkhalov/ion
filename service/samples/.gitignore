@@ -1,3 +1,0 @@
-# Файлы образцов собираются из корпуса: python -m ionsvc.samples build (из service/), см. README.md.
-# В git — опись (samples.json) и README; сами файлы (≈3 МБ, 7 форматов × 5 сеансов) — по решению владельца.
-*/

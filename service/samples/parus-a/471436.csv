@@ -1,0 +1,2 @@
+iono_key,time_sound,station_id,latitude,longitude,repeat_period,regime_sounding,functional_control,antenna_distrib_o,antenna_distrib_x,height_min,height_max,height_step,freq_min,freq_max,count_freq,time_creation,status_to_process,status_auto,status_to_send,status_sent
+471436,2024-10-10 18:15:00,34502,55.49,37.29,900,1,0,4,8,63000,813000,1500,1000,13940,648,2024-10-10 18:17:04,0,0,0,7
