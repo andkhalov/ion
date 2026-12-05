@@ -10,6 +10,7 @@ links:
   - samples/README.md
   - ../research/09-finetune.md
   - ../research/10-finetune-report.md
+  - ../standalone/README.md
 ---
 
 # Сервис ионограмм (прототип)
@@ -71,6 +72,9 @@ GIRO, Ion2Png, DIAS) из частей корпуса вне обучения, �
         ──► render.py: сводный рисунок PNG; service.py: запись JSON (local/results/<id>.*)
         ──► app.py: страница и API (FastAPI); static/ionplot.js рисует ионограмму в SVG на странице
 ```
+
+Локальная версия для своего компьютера (Windows, macOS, Linux; без входа, без GraphDB, с теми же моделями и
+интерфейсом) — [../standalone/README.md](../standalone/README.md).
 
 Модели — по источнику входа (`ionsvc/config.py`: `MODELS`, `ROUTE`; `/api/health` показывает обе и маршруты):
 сырые данные Digisonde (RSF/SBF) — веса статьи ПРИА (логарифмический штраф, первый прогон, 10 эпох:
