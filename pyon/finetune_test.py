@@ -247,6 +247,8 @@ def run_test(cfg, n_test: int = 2000, gate_n: int = 300, procs: int = 6) -> dict
 
 # ---------------------------------------------------------------- суточный ход на фиксированных сутках
 SRC_RU = {"giro": "GIRO", "ion2png": "Ion2Png", "dias": "DIAS", "parus": "«Парус»", "ipg": "ИПГ", "rsf": "RSF"}
+RUN_RU = {"start": "сеть статьи", "u_lognorm": "E7 со штрафом, эп. 11", "u_lognorm_last": "E7 со штрафом, эп. 15",
+          "u_base": "E7 без штрафа, эп. 15"}
 # сеть статьи и до двух прогонов: слоты 1–3 эталонной палитры, как в finetune_report (маркер — второй признак)
 TRACK_STYLE = [("#2a78d6", "o"), ("#eb6834", "s"), ("#1baf7a", "^")]
 
@@ -310,7 +312,7 @@ def tracks_figure(out: dict, path: Path) -> Path:
     names = out["runs"][:3]
     keys = list(out["days"])
     srcs = list(dict.fromkeys(out["days"][k]["src"] for k in keys))
-    fig, axes = plt.subplots(len(srcs), 2, figsize=(6.9, 1.55 * len(srcs) + 0.6), squeeze=False, sharex=True,
+    fig, axes = plt.subplots(len(srcs), 2, figsize=(6.9, 1.7 * len(srcs) + 0.6), squeeze=False, sharex=True,
                              constrained_layout=True)
     for i, src in enumerate(srcs):
         for c, q in enumerate((0, 1)):
@@ -325,12 +327,12 @@ def tracks_figure(out: dict, path: Path) -> Path:
                 f = np.asarray([np.nan if v is None else v for v in e[n]["foF2"]], float)
                 ok = np.isfinite(f)
                 ax.plot(h[ok], f[ok], "-", color=color, lw=1.0, marker=marker, ms=2.2, markevery=4,
-                        label=("сеть статьи" if n == "start" else f"E7 {n}") if i == 0 and c == 0 else None)
+                        label=RUN_RU.get(n, f"E7 {n}") if i == 0 and c == 0 else None)
             ok = np.isfinite(ref)
             ax.plot(h[ok], ref[ok], "o", ms=2.0, color="#0b0b0b", label="эталон" if i == 0 and c == 0 else None, zorder=3)
-            rm = " · ".join(f"{e[n]['rmse']:.2f}".replace(".", ",") for n in names)
-            ax.set_title(f"{SRC_RU.get(src, src)} {e['station']} {e['date']} ({'возм.' if q else 'спок.'}); RMSE {rm} МГц",
-                         fontsize=7, loc="left", color="#0b0b0b")
+            rm = " / ".join(f"{e[n]['rmse']:.2f}".replace(".", ",") for n in names)
+            ax.set_title(f"{SRC_RU.get(src, src)} {e['station']}, {e['date']}, {'возмущённые' if q else 'спокойные'} "
+                         f"({e['n']})\nRMSE {rm} МГц", fontsize=6.5, loc="left", color="#0b0b0b", linespacing=1.1)
             ax.set_xlim(0, 24); ax.set_xticks([0, 6, 12, 18, 24])
             ax.tick_params(labelsize=7, colors="#52514e", length=2)
             ax.grid(color="#e1e0d9", lw=0.5)
@@ -340,7 +342,8 @@ def tracks_figure(out: dict, path: Path) -> Path:
                 ax.set_ylabel("foF2, МГц", fontsize=7)
             if i == len(srcs) - 1:
                 ax.set_xlabel("UT, ч", fontsize=7)
-    fig.legend(loc="outside upper center", ncol=len(names) + 1, frameon=False, fontsize=7)
+    fig.legend(loc="outside upper center", ncol=len(names) + 1, frameon=False, fontsize=7,
+               title="RMSE в подписях — в порядке легенды", title_fontsize=6.5)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200, facecolor="#fcfcfb")
     plt.close(fig)
