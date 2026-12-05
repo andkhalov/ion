@@ -3,6 +3,7 @@
 # Повторный запуск безопасен. Свой Python: переменная окружения PYTHON = полный путь к python.exe 3.11.
 $ErrorActionPreference = "Continue"
 $ProgressPreference = "SilentlyContinue"
+$env:PYTHONUTF8 = "1"          # вывод Python по-русски и при перенаправлении (в файл, в CI): кодировка UTF-8
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 

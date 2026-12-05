@@ -1,0 +1,148 @@
+# Черновик релиза локальной версии (папка standalone/). По тегу standalone-vX.Y.Z: собрать архив папки из помеченного
+# дерева (git archive — байт в байт, с правами на запуск .sh), проверить установку и тесты ЭТОГО архива на Linux x86_64,
+# Windows x64 и macOS arm64 и создать ЧЕРНОВИК релиза с архивом и его sha256. Публикация — вручную (кнопка Publish):
+# опубликованный релиз забирает Zenodo (см. release-draft.yml).
+name: Standalone release draft
+on:
+  push:
+    tags: ['standalone-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'существующий тег standalone-vX.Y.Z'
+        required: true
+concurrency: standalone-release-${{ github.event.inputs.tag || github.ref_name }}
+permissions: {}
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.zip.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - id: zip
+        name: Архив папки standalone/ из помеченного дерева
+        run: |
+          VER="${TAG#standalone-v}"
+          NAME="ion-standalone-${VER}"
+          git archive --format=zip --prefix="${NAME}/" HEAD:standalone -o "${NAME}.zip"
+          sha256sum "${NAME}.zip" > "${NAME}.zip.sha256"
+          ls -l "${NAME}.zip"; cat "${NAME}.zip.sha256"
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive
+          path: |
+            ${{ steps.zip.outputs.name }}.zip
+            ${{ steps.zip.outputs.name }}.zip.sha256
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-14]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      NAME: ${{ needs.build.outputs.name }}
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive
+      - name: Контрольная сумма
+        run: if command -v sha256sum >/dev/null; then sha256sum -c "$NAME.zip.sha256"; else shasum -a 256 -c "$NAME.zip.sha256"; fi
+      - name: Распаковка (Linux, macOS — unzip, сохраняет права на запуск .sh)
+        if: runner.os != 'Windows'
+        run: unzip -q "$NAME.zip"
+      - name: Распаковка (Windows — Expand-Archive)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Expand-Archive -Path "$env:NAME.zip" -DestinationPath .
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.11'
+      - name: Установка (Linux, macOS) — install.sh из архива
+        if: runner.os != 'Windows'
+        env:
+          PYTHON: ${{ steps.py.outputs.python-path }}
+        run: |
+          cd "$NAME"
+          test -x install.sh && test -x start.sh
+          ./install.sh
+      - name: Установка (Windows) — tools/install.ps1 в Windows PowerShell, как из install.cmd
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PYTHON: ${{ steps.py.outputs.python-path }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:NAME\tools\install.ps1"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Тесты (окружение, онтология 21/21, веб-приложение, скрипты)
+        run: |
+          cd "$NAME"
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          "$PY" -m pytest -k "not samples_reproduce"
+      - name: Воспроизведение 35 образцов против эталона сервера проекта (сведения о другом процессоре)
+        continue-on-error: true
+        run: |
+          cd "$NAME"
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          "$PY" -m pytest -k samples_reproduce
+
+  release:
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      NAME: ${{ needs.build.outputs.name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive
+      - name: Черновик релиза (не публикуется)
+        run: |
+          VER="${TAG#standalone-v}"
+          SUM="$(cut -d' ' -f1 "$NAME.zip.sha256")"
+          cat > notes.md <<EOF
+          Локальная версия сервиса ионограмм [scilibai.ru/ion](https://scilibai.ru/ion/): тот же разбор, те же модели,
+          онтология и интерфейс — на своём компьютере, без входа, без сервера и без GraphDB (онтология проверяется в
+          программе: rdflib + owlrl + pyshacl). Интернет нужен только для установки.
+
+          **Установка.** Скачайте \`$NAME.zip\` и распакуйте; нужен Python 3.11 (README.md в архиве, «Установка»).
+          - Windows 10/11 x64 — \`install.cmd\`, затем \`start.cmd\`;
+          - macOS 14+ на Apple Silicon — \`./install.sh\`, затем \`./start.sh\`;
+          - Linux x86_64 и aarch64 — \`./install.sh\`, затем \`./start.sh\`.
+
+          **В архиве:** две сети (сеть статьи — RSF/SBF Digisonde; сеть E7 — «Парус-А» и картинки ИПГ, GIRO, Ion2Png, DIAS),
+          онтология iono 0.3.0, образцы 7 форматов × 5 сеансов с эталонной разметкой, описание метода, онтологии, качества
+          и воспроизводимости (\`docs/\`), тесты. Пакеты ставятся строго по \`requirements.lock\` (точные версии и sha256).
+
+          **Проверено перед выпуском на этом же архиве** (GitHub Actions — $RUN_URL): установка и тесты на Linux x86_64,
+          Windows x64 и macOS arm64.
+
+          sha256 \`$NAME.zip\`: \`$SUM\`
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$NAME.zip" "$NAME.zip.sha256" --clobber
+          else
+            gh release create "$TAG" --draft --verify-tag --title "Ионограммы — локальная версия $VER (Windows, macOS, Linux)" \
+              --notes-file notes.md "$NAME.zip" "$NAME.zip.sha256"
+          fi
