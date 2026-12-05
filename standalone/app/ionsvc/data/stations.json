@@ -1,0 +1,2007 @@
+{
+"_source": "GIRO/Lowell Station-by-URSIcode.dat (хранилище ionogram: Digisonde/raznoe/!documentation); гирочастоты — медиана SAO группы 1 по корпусу эксперимента (data/manifest.csv); 34502 — паспорт «Паруса»",
+"stations": {
+"01061": {
+"name": "Baddow",
+"lat": 51.7,
+"lon": 0.5
+},
+"0240Q": {
+"name": "Bandoeng",
+"lat": -6.9,
+"lon": 107.6
+},
+"03939": {
+"name": "Batavia",
+"lat": 39.4,
+"lon": -84.1
+},
+"04930": {
+"name": "Baton_Rouge",
+"lat": 30.5,
+"lon": -92.0
+},
+"05130": {
+"name": "Cairo",
+"lat": 30.0,
+"lon": 31.2
+},
+"06063": {
+"name": "Burghead",
+"lat": 57.7,
+"lon": 3.5
+},
+"0751J": {
+"name": "Cape_York",
+"lat": -11.0,
+"lon": 142.4
+},
+"08701": {
+"name": "Christmas_Is",
+"lat": 1.9,
+"lon": -157.3
+},
+"09429": {
+"name": "Chongqing",
+"lat": 29.5,
+"lon": 106.4
+},
+"10928": {
+"name": "Cocoa",
+"lat": 28.2,
+"lon": -80.6
+},
+"11306": {
+"name": "Colombo",
+"lat": 6.9,
+"lon": 79.9
+},
+"12439": {
+"name": "Dairen",
+"lat": 39.0,
+"lon": 121.6
+},
+"13062": {
+"name": "Domont",
+"lat": 49.0,
+"lon": 2.3
+},
+"1461Q": {
+"name": "Fiji",
+"lat": -18.0,
+"lon": 178.2
+},
+"15065": {
+"name": "Fraserburgh",
+"lat": 57.6,
+"lon": -2.1
+},
+"16541": {
+"name": "Fukaura",
+"lat": 40.6,
+"lon": 139.9
+},
+"17513": {
+"name": "Guam",
+"lat": 13.5,
+"lon": 144.9
+},
+"19432": {
+"name": "Hankow",
+"lat": 30.7,
+"lon": 114.3
+},
+"20536": {
+"name": "Hiraiso",
+"lat": 36.4,
+"lon": 140.6
+},
+"22532": {
+"name": "Kaminoge",
+"lat": 35.6,
+"lon": 139.6
+},
+"23115": {
+"name": "Khartoum",
+"lat": 15.5,
+"lon": 32.6
+},
+"24064": {
+"name": "Kochel",
+"lat": 47.7,
+"lon": 11.4
+},
+"26609": {
+"name": "Kwajalein",
+"lat": 9.0,
+"lon": 167.2
+},
+"27336": {
+"name": "Lanzhou",
+"lat": 36.1,
+"lon": 103.8
+},
+"28411": {
+"name": "Leyte",
+"lat": 11.0,
+"lon": 125.0
+},
+"29329": {
+"name": "Loshan",
+"lat": 29.5,
+"lon": 103.7
+},
+"3040N": {
+"name": "Makassar",
+"lat": -5.2,
+"lon": 119.5
+},
+"31534": {
+"name": "Meguro",
+"lat": 35.6,
+"lon": 139.7
+},
+"32432": {
+"name": "Nanking",
+"lat": 32.1,
+"lon": 119.0
+},
+"33412": {
+"name": "Nha_Trang",
+"lat": 12.2,
+"lon": 109.2
+},
+"34407": {
+"name": "Palau_Is",
+"lat": 7.3,
+"lon": 134.5
+},
+"35705": {
+"name": "Palmyra_Is",
+"lat": 5.9,
+"lon": -162.1
+},
+"37440": {
+"name": "Peiping",
+"lat": 39.9,
+"lon": 116.4
+},
+"38305": {
+"name": "Penang",
+"lat": 5.5,
+"lon": 100.4
+},
+"39234": {
+"name": "Peshawar",
+"lat": 34.0,
+"lon": 71.5
+},
+"4082N": {
+"name": "Pitcairn_Is",
+"lat": -25.0,
+"lon": -130.0
+},
+"41950": {
+"name": "Portage_La_Prari",
+"lat": 49.9,
+"lon": -98.3
+},
+"42854": {
+"name": "Prince_Rupert",
+"lat": 54.3,
+"lon": -130.3
+},
+"43316": {
+"name": "Rangoon",
+"lat": 16.8,
+"lon": 96.5
+},
+"44537": {
+"name": "Shibata",
+"lat": 37.9,
+"lon": 139.3
+},
+"45549": {
+"name": "Shikuka",
+"lat": 49.3,
+"lon": 143.0
+},
+"46161": {
+"name": "Slutsk",
+"lat": 59.7,
+"lon": 30.5
+},
+"48952": {
+"name": "Swan_River",
+"lat": 52.1,
+"lon": -101.2
+},
+"49954": {
+"name": "The+Pas",
+"lat": 54.0,
+"lon": -101.0
+},
+"51J10": {
+"name": "Trinidad",
+"lat": 10.7,
+"lon": -61.6
+},
+"52447": {
+"name": "Tsitsihar",
+"lat": 47.3,
+"lon": 123.9
+},
+"53951": {
+"name": "Victoria_Beach",
+"lat": 50.8,
+"lon": -96.1
+},
+"54430": {
+"name": "Wuchang",
+"lat": 30.6,
+"lon": 114.4
+},
+"55039": {
+"name": "Bagneux",
+"lat": 48.8,
+"lon": 2.3
+},
+"56J43": {
+"name": "Boston",
+"lat": 42.4,
+"lon": -71.2
+},
+"AA109": {
+"name": "Addis_Ababa",
+"lat": 9.1,
+"lon": 38.7
+},
+"AA343": {
+"name": "Alma_Ata",
+"lat": 43.2,
+"lon": 76.9
+},
+"AB12Q": {
+"name": "Alexander_Bay",
+"lat": -28.6,
+"lon": 16.5
+},
+"AD651": {
+"name": "Adak",
+"lat": 51.9,
+"lon": -176.6
+},
+"AFJ49": {
+"name": "Argentia",
+"lat": 47.3,
+"lon": -54.0
+},
+"AG005": {
+"name": "Accra",
+"lat": 5.6,
+"lon": -0.2
+},
+"AH223": {
+"name": "Ahmedabad",
+"lat": 23.0,
+"lon": 72.5
+},
+"AIJ6N": {
+"name": "Argentine_Is",
+"lat": -65.2,
+"lon": -64.3
+},
+"AJ42Q": {
+"name": "Ajana",
+"lat": -27.9,
+"lon": 114.7
+},
+"AK539": {
+"name": "Akita",
+"lat": 39.7,
+"lon": 140.1
+},
+"AL52M": {
+"name": "Alice_Springs",
+"lat": -24.0,
+"lon": 143.8
+},
+"AL945": {
+"name": "Alpena",
+"lat": 45.1,
+"lon": -83.6
+},
+"ALJ82": {
+"name": "Alert",
+"lat": 82.6,
+"lon": -62.6
+},
+"AM269": {
+"name": "Amderma",
+"lat": 69.5,
+"lon": 61.4
+},
+"AN438": {
+"name": "Anyang",
+"lat": 37.4,
+"lon": 126.9
+},
+"AN761": {
+"name": "Anchorage",
+"lat": 61.2,
+"lon": -149.9
+},
+"ARJ19": {
+"name": "Arecibo",
+"lat": 18.5,
+"lon": -66.8
+},
+"AS00Q": {
+"name": "Ascension",
+"lat": -8.0,
+"lon": -14.0
+},
+"AS07R": {
+"name": "Ascension",
+"lat": -7.9,
+"lon": 12.4
+},
+"AS237": {
+"name": "Ashkhabad",
+"lat": 37.9,
+"lon": 58.3
+},
+"AT138": {
+"name": "Athens",
+"lat": 38.0,
+"lon": 23.6
+},
+"AU63P": {
+"name": "Auckland",
+"lat": -37.0,
+"lon": 175.0
+},
+"AU930": {
+"name": "Austin",
+"lat": 30.4,
+"lon": -97.7
+},
+"AVJ2N": {
+"name": "Agua_Verde",
+"lat": -25.4,
+"lon": -70.0
+},
+"AZ163": {
+"name": "Arkhangelsk",
+"lat": 64.6,
+"lon": 40.5
+},
+"BAJ3M": {
+"name": "Buenos_Aires",
+"lat": -34.5,
+"lon": -58.5
+},
+"BB17_": {
+"name": "Baudouin",
+"lat": -70.4,
+"lon": 23.3
+},
+"BC840": {
+"name": "Boulder",
+"lat": 40.0,
+"lon": -105.3
+},
+"BD840": {
+"name": "Boulder",
+"lat": 40.0,
+"lon": -105.3
+},
+"BD88_": {
+"name": "Byrd_Station",
+"lat": -80.0,
+"lon": -120.0
+},
+"BE145": {
+"name": "Beograd",
+"lat": 44.8,
+"lon": 20.5
+},
+"BF416": {
+"name": "Baguio",
+"lat": 16.4,
+"lon": 120.6
+},
+"BGJ05": {
+"name": "Bogota",
+"lat": 4.5,
+"lon": -74.2
+},
+"BH148": {
+"name": "Bekescsaba",
+"lat": 46.7,
+"lon": 21.2
+},
+"BI104": {
+"name": "Bangui",
+"lat": 4.6,
+"lon": 18.6
+},
+"BJJ32": {
+"name": "Bermuda",
+"lat": 32.4,
+"lon": -64.7
+},
+"BK314": {
+"name": "Bangkok",
+"lat": 13.7,
+"lon": 100.6
+},
+"BL964": {
+"name": "Baker_Lake",
+"lat": 64.3,
+"lon": -96.0
+},
+"BM219": {
+"name": "Bombay",
+"lat": 19.0,
+"lon": 72.8
+},
+"BN102": {
+"name": "Bunia",
+"lat": 1.5,
+"lon": 30.2
+},
+"BO42N": {
+"name": "Boolathana",
+"lat": -24.6,
+"lon": 113.6
+},
+"BOJ43": {
+"name": "Billerica",
+"lat": 42.6,
+"lon": -71.3
+},
+"BP440": {
+"name": "Beijing",
+"lat": 40.0,
+"lon": 116.3
+},
+"BQ53P": {
+"name": "Bribie_Island",
+"lat": -27.3,
+"lon": 153.0
+},
+"BR52P": {
+"name": "Brisbane",
+"lat": -27.5,
+"lon": 152.9
+},
+"BSJ13": {
+"name": "Barbados",
+"lat": 13.1,
+"lon": -59.6
+},
+"BT280": {
+"name": "Kheysa_Is",
+"lat": 80.6,
+"lon": 58.0
+},
+"BU147": {
+"name": "Budapest",
+"lat": 47.4,
+"lon": 19.0
+},
+"BV53Q": {
+"name": "Beveridge",
+"lat": -37.3,
+"lon": 144.6
+},
+"BW771": {
+"name": "Barrow",
+"lat": 71.3,
+"lon": -156.8
+},
+"BY841": {
+"name": "Bear_Lake",
+"lat": 41.9,
+"lon": -111.4
+},
+"CA033": {
+"name": "Casablanca",
+"lat": 33.6,
+"lon": -7.6
+},
+"CAJ2M": {
+"name": "Cachoeira_Paulista",
+"lat": -23.2,
+"lon": -45.8
+},
+"CB53N": {
+"name": "Canberra",
+"lat": -35.3,
+"lon": 149.0
+},
+"CB53O": {
+"name": "Canberra",
+"lat": -35.3,
+"lon": 149.0
+},
+"CC929": {
+"name": "Cape_Kennedy",
+"lat": 28.4,
+"lon": -80.6
+},
+"CD923": {
+"name": "Cuba",
+"lat": 23.0,
+"lon": -82.0
+},
+"CE669": {
+"name": "Cape_Schmidt",
+"lat": 68.8,
+"lon": 179.5
+},
+"CF870": {
+"name": "Cape_Parry",
+"lat": 70.2,
+"lon": -125.6
+},
+"CG443": {
+"name": "Changchun",
+"lat": 43.8,
+"lon": 125.3
+},
+"CH958": {
+"name": "Churchill",
+"lat": 58.8,
+"lon": -94.2
+},
+"CI65K": {
+"name": "Campbell_Is",
+"lat": -52.5,
+"lon": 169.2
+},
+"CL424": {
+"name": "Chung-Li",
+"lat": 24.9,
+"lon": 121.2
+},
+"CM90R": {
+"name": "Chimbote",
+"lat": -9.1,
+"lon": -78.6
+},
+"CN53L": {
+"name": "Camden",
+"lat": -34.0,
+"lon": 150.7
+},
+"CO764": {
+"name": "College",
+"lat": 64.9,
+"lon": -147.8
+},
+"CPJ3O": {
+"name": "Concepcion",
+"lat": -36.6,
+"lon": -73.0
+},
+"CR41R": {
+"name": "Curtin_Raafb",
+"lat": -17.6,
+"lon": 123.8
+},
+"CRJ70": {
+"name": "Clyde_River",
+"lat": 70.5,
+"lon": -68.6
+},
+"CS31K": {
+"name": "Cocos Is",
+"lat": -12.2,
+"lon": 96.8
+},
+"CT13M": {
+"name": "Capetown",
+"lat": -34.1,
+"lon": 18.3
+},
+"CU322": {
+"name": "Calcutta",
+"lat": 23.0,
+"lon": 88.6
+},
+"CV135": {
+"name": "Cape_Zevgari",
+"lat": 34.6,
+"lon": 32.9
+},
+"CW46O": {
+"name": "Casey",
+"lat": -66.3,
+"lon": 110.5
+},
+"CX452": {
+"name": "Chita",
+"lat": 52.0,
+"lon": 113.5
+},
+"CY90P": {
+"name": "Chiclayo",
+"lat": -6.8,
+"lon": -79.8
+},
+"DB049": {
+"name": "Dourbes",
+"lat": 50.1,
+"lon": 4.6
+},
+"DEJ6L": {
+"name": "Decepcion",
+"lat": -63.0,
+"lon": -60.7
+},
+"DH328": {
+"name": "Delhi",
+"lat": 28.6,
+"lon": 77.2
+},
+"DI373": {
+"name": "Dikson",
+"lat": 73.5,
+"lon": 80.4
+},
+"DJ111": {
+"name": "Djibouti",
+"lat": 11.5,
+"lon": 42.8
+},
+"DKA14": {
+"name": "Dakar",
+"lat": 14.8,
+"lon": -18.4
+},
+"DS932": {
+"name": "Dyess",
+"lat": 32.4,
+"lon": -99.7
+},
+"DT053": {
+"name": "De_Bilt",
+"lat": 52.1,
+"lon": 5.2
+},
+"DU238": {
+"name": "Dushanbe",
+"lat": 38.6,
+"lon": 68.6
+},
+"DU56O": {
+"name": "Terre_Adelie",
+"lat": -66.7,
+"lon": 140.0
+},
+"DV36Q": {
+"name": "Davis",
+"lat": -68.6,
+"lon": 77.9
+},
+"DW41K": {
+"name": "Darwin",
+"lat": -12.4,
+"lon": 130.9
+},
+"DY41O": {
+"name": "Derby",
+"lat": -17.3,
+"lon": 123.6
+},
+"EA036": {
+"name": "El_Arenosillo",
+"lat": 37.1,
+"lon": -6.7
+},
+"EB040": {
+"name": "Roquetes",
+"lat": 40.4,
+"lon": 0.5
+},
+"EG931": {
+"name": "Eglin_Afb",
+"lat": 30.4,
+"lon": -86.7
+},
+"EI764": {
+"name": "Eielson",
+"lat": 64.7,
+"lon": -147.1
+},
+"EI97N": {
+"name": "Eights",
+"lat": -75.2,
+"lon": -77.2
+},
+"EL41Q": {
+"name": "Elliott",
+"lat": -17.6,
+"lon": 133.5
+},
+"ELA7P": {
+"name": "Ellsworth",
+"lat": -77.7,
+"lon": -41.1
+},
+"EOJ42": {
+"name": "Errol",
+"lat": 44.8,
+"lon": -71.1
+},
+"EU980": {
+"name": "Eureka",
+"lat": 80.0,
+"lon": -85.9
+},
+"EZ11J": {
+"name": "Elizabethville",
+"lat": -11.6,
+"lon": 27.5
+},
+"FA109": {
+"name": "Fort_Archambault",
+"lat": 9.2,
+"lon": 18.4
+},
+"FBJ63": {
+"name": "Frobisher_Bay",
+"lat": 63.8,
+"lon": -68.6
+},
+"FCJ58": {
+"name": "Fort_Chimo",
+"lat": 58.1,
+"lon": -68.4
+},
+"FF051": {
+"name": "Fairford",
+"lat": 51.7,
+"lon": -1.8
+},
+"FMJ40": {
+"name": "Fort_Monmouth",
+"lat": 40.4,
+"lon": -74.1
+},
+"FN864": {
+"name": "Fort_Norman",
+"lat": 64.9,
+"lon": -125.5
+},
+"FR048": {
+"name": "Freiburg",
+"lat": 48.1,
+"lon": 7.6
+},
+"FZA0M": {
+"name": "Fortaleza",
+"lat": -3.7,
+"lon": -38.8
+},
+"GA762": {
+"name": "Gakona",
+"lat": 62.4,
+"lon": -145.2
+},
+"GB926": {
+"name": "Grand_Bahama",
+"lat": 26.6,
+"lon": -78.2
+},
+"GE51M": {
+"name": "Groote_Eylandt",
+"lat": -13.9,
+"lon": 136.4
+},
+"GEA7Q": {
+"name": "Belgrano",
+"lat": -77.9,
+"lon": -38.6
+},
+"GH64L": {
+"name": "Christchurch",
+"lat": -43.6,
+"lon": 172.8
+},
+"GK156": {
+"name": "Gorky",
+"lat": 56.1,
+"lon": 44.3
+},
+"GM037": {
+"name": "Gibilmanna",
+"lat": 37.9,
+"lon": 14.0
+},
+"GOJ69": {
+"name": "Godhavn",
+"lat": 69.3,
+"lon": -53.5
+},
+"GR13L": {
+"name": "Grahamstown",
+"lat": -33.3,
+"lon": 26.5
+},
+"GR160": {
+"name": "Gorkovskaya",
+"lat": 60.3,
+"lon": 29.4
+},
+"GSJ53": {
+"name": "Goose_Bay",
+"lat": 53.3,
+"lon": -60.8
+},
+"GU421": {
+"name": "Guangzhou",
+"lat": 23.1,
+"lon": 113.4
+},
+"GU513": {
+"name": "Guam",
+"lat": 13.6,
+"lon": 144.9
+},
+"GV044": {
+"name": "Genova",
+"lat": 44.6,
+"lon": 9.0
+},
+"GY042": {
+"name": "Garchy",
+"lat": 47.3,
+"lon": 3.1
+},
+"GZ146": {
+"name": "Graz",
+"lat": 47.1,
+"lon": 15.5
+},
+"HA132": {
+"name": "Haifa",
+"lat": 32.8,
+"lon": 35.0
+},
+"HA419": {
+"name": "Hainan",
+"lat": 18.3,
+"lon": 109.3
+},
+"HAJ43": {
+"name": "Hanscom",
+"lat": 42.6,
+"lon": -71.5
+},
+"HAJ45": {
+"name": "Hanscom",
+"lat": 42.6,
+"lon": -71.5
+},
+"HBA7N": {
+"name": "Halley_Bay",
+"lat": -75.5,
+"lon": -26.6
+},
+"HC420": {
+"name": "Haikou",
+"lat": 20.0,
+"lon": 110.3
+},
+"HE13N": {
+"name": "Hermanus",
+"lat": -34.4,
+"lon": 19.2
+},
+"HK423": {
+"name": "Hong_Kong",
+"lat": 22.3,
+"lon": 114.2
+},
+"HL50K": {
+"name": "Hollandia",
+"lat": -2.5,
+"lon": 140.8
+},
+"HNJ44": {
+"name": "Hanover",
+"lat": 43.7,
+"lon": -72.2
+},
+"HO54K": {
+"name": "Hobart",
+"lat": -42.9,
+"lon": 147.2
+},
+"HT67K": {
+"name": "Cape_Hallett",
+"lat": -72.3,
+"lon": 170.3
+},
+"HU91K": {
+"name": "Huancayo",
+"lat": -12.0,
+"lon": -75.3
+},
+"HY317": {
+"name": "Hyderabad",
+"lat": 17.3,
+"lon": 78.5
+},
+"IB007": {
+"name": "Ibadan",
+"lat": 7.4,
+"lon": 3.9
+},
+"IC437": {
+"name": "I-Cheon",
+"lat": 37.1,
+"lon": 127.5
+},
+"IF843": {
+"name": "Idaho_Falls",
+"lat": 43.8,
+"lon": -112.7
+},
+"IL008": {
+"name": "Ilorin",
+"lat": 8.5,
+"lon": 4.5
+},
+"ILJ1P": {
+"name": "Ilo",
+"lat": -17.4,
+"lon": -71.2
+},
+"IN056": {
+"name": "Inverness",
+"lat": 57.4,
+"lon": -4.2
+},
+"IR352": {
+"name": "Irkutsk",
+"lat": 52.5,
+"lon": 104.0
+},
+"IS141": {
+"name": "Istanbul",
+"lat": 41.1,
+"lon": 29.0
+},
+"IS233": {
+"name": "Islamabad",
+"lat": 33.8,
+"lon": 72.9
+},
+"IV21Q": {
+"name": "Tananarive",
+"lat": -18.8,
+"lon": 47.5
+},
+"JA918": {
+"name": "Jamaica",
+"lat": 18.0,
+"lon": -76.9
+},
+"JB57N": {
+"name": "Jang_Bogo",
+"lat": -74.6,
+"lon": 164.2
+},
+"JI91J": {
+"name": "Jicamarca",
+"lat": -12.0,
+"lon": -76.8,
+"gyro": 0.8
+},
+"JJ433": {
+"name": "Jeju",
+"lat": 33.4,
+"lon": 126.3
+},
+"JM91J": {
+"name": "Jicamarca",
+"lat": -12.0,
+"lon": -76.8
+},
+"JO12O": {
+"name": "Johannesburg",
+"lat": -26.1,
+"lon": 28.1
+},
+"JR055": {
+"name": "Juliusruh/Rugen",
+"lat": 54.6,
+"lon": 13.4,
+"gyro": 1.229
+},
+"JUJ1N": {
+"name": "Juliaca",
+"lat": -15.5,
+"lon": -70.2
+},
+"KA225": {
+"name": "Karachi",
+"lat": 25.0,
+"lon": 67.1
+},
+"KB548": {
+"name": "Khabarovsk",
+"lat": 48.5,
+"lon": 135.1
+},
+"KC62R": {
+"name": "Kermadec",
+"lat": -29.2,
+"lon": -177.9
+},
+"KD758": {
+"name": "Kodiak",
+"lat": 57.8,
+"lon": -152.4
+},
+"KG24R": {
+"name": "Kerguelen",
+"lat": -49.4,
+"lon": 70.3
+},
+"KI100": {
+"name": "Kisumu",
+"lat": 0.0,
+"lon": 34.6
+},
+"KI167": {
+"name": "Kiruna",
+"lat": 67.8,
+"lon": 20.4
+},
+"KJ609": {
+"name": "Kwajalein",
+"lat": 9.0,
+"lon": 167.2
+},
+"KK41P": {
+"name": "Kalkaringi",
+"lat": -17.4,
+"lon": 130.8
+},
+"KL154": {
+"name": "Kaliningrad",
+"lat": 54.7,
+"lon": 20.6
+},
+"KO310": {
+"name": "Kodaikanal",
+"lat": 10.2,
+"lon": 77.5
+},
+"KR250": {
+"name": "Karagada",
+"lat": 49.8,
+"lon": 73.1
+},
+"KR835": {
+"name": "Kirtland_Afb",
+"lat": 35.1,
+"lon": -106.6
+},
+"KS759": {
+"name": "King_Salmon",
+"lat": 58.7,
+"lon": -156.6
+},
+"KV151": {
+"name": "Kiev",
+"lat": 50.5,
+"lon": 30.5
+},
+"LA77Q": {
+"name": "Little_America",
+"lat": -78.2,
+"lon": -162.2
+},
+"LB10M": {
+"name": "Kinshasa_Binza",
+"lat": -4.5,
+"lon": 15.2
+},
+"LC058": {
+"name": "Lancaster",
+"lat": 53.0,
+"lon": -2.0
+},
+"LD160": {
+"name": "Leningrad",
+"lat": 60.0,
+"lon": 30.7
+},
+"LE038": {
+"name": "Lisbonne",
+"lat": 38.7,
+"lon": -9.3
+},
+"LG178": {
+"name": "Longyearbyen",
+"lat": 78.2,
+"lon": 15.9
+},
+"LG52L": {
+"name": "Longuach",
+"lat": -23.4,
+"lon": 143.8
+},
+"LI050": {
+"name": "Lindau",
+"lat": 51.6,
+"lon": 10.1
+},
+"LM42B": {
+"name": "Learmonth",
+"lat": -21.9,
+"lon": 114.0
+},
+"LM42J": {
+"name": "Learmonth",
+"lat": -21.0,
+"lon": 115.0
+},
+"LN047": {
+"name": "Lannion",
+"lat": 48.5,
+"lon": -3.3
+},
+"LO168": {
+"name": "Lovozero",
+"lat": 68.0,
+"lon": 35.0
+},
+"LPJ1O": {
+"name": "La_Paz",
+"lat": -16.5,
+"lon": -68.1
+},
+"LPJ3M": {
+"name": "La_Plata",
+"lat": -34.9,
+"lon": -57.9
+},
+"LQJ2K": {
+"name": "La_Quiaca",
+"lat": -22.1,
+"lon": -65.6
+},
+"LR22J": {
+"name": "La_Reunion",
+"lat": -21.1,
+"lon": 55.9
+},
+"LR51Q": {
+"name": "Lynd_River",
+"lat": -18.0,
+"lon": 144.9
+},
+"LT42P": {
+"name": "Laverton",
+"lat": -27.0,
+"lon": 123.5
+},
+"LU165": {
+"name": "Lulea",
+"lat": 65.6,
+"lon": 22.1
+},
+"LV12P": {
+"name": "Louisvale",
+"lat": -28.5,
+"lon": 21.2
+},
+"LW10K": {
+"name": "Lwiro",
+"lat": -2.3,
+"lon": 28.8
+},
+"LY164": {
+"name": "Lycksele",
+"lat": 64.6,
+"lon": 18.8
+},
+"MA155": {
+"name": "Moscow",
+"lat": 55.5,
+"lon": 37.3
+},
+"MA720": {
+"name": "Maui",
+"lat": 20.8,
+"lon": -156.5
+},
+"MC422": {
+"name": "Macau",
+"lat": 22.2,
+"lon": 113.6
+},
+"MD313": {
+"name": "Madras",
+"lat": 13.1,
+"lon": 80.3
+},
+"ME855": {
+"name": "Meanook",
+"lat": 54.6,
+"lon": -113.3
+},
+"MG560": {
+"name": "Magadan",
+"lat": 60.0,
+"lon": 151.0
+},
+"MHJ45": {
+"name": "Millstone_Hill",
+"lat": 42.6,
+"lon": -71.5
+},
+"MI36O": {
+"name": "Mirney",
+"lat": -66.5,
+"lon": 93.0
+},
+"ML449": {
+"name": "Manzhouli",
+"lat": 49.6,
+"lon": 117.5
+},
+"MM168": {
+"name": "Murmansk",
+"lat": 69.0,
+"lon": 33.0
+},
+"MN414": {
+"name": "Manila",
+"lat": 14.6,
+"lon": 121.1
+},
+"MO155": {
+"name": "Moscow",
+"lat": 55.5,
+"lon": 37.3,
+"gyro": 1.286
+},
+"MQ55M": {
+"name": "Macquarie_Is",
+"lat": -54.5,
+"lon": 159.0
+},
+"MR14O": {
+"name": "Marion_Is",
+"lat": -46.9,
+"lon": 37.9
+},
+"MU12K": {
+"name": "Madimbu",
+"lat": -22.4,
+"lon": 26.5
+},
+"MU230": {
+"name": "Multan",
+"lat": 33.0,
+"lon": 73.0
+},
+"MU43K": {
+"name": "Mundaring",
+"lat": -32.0,
+"lon": 116.2
+},
+"MW26P": {
+"name": "Mawson",
+"lat": -67.6,
+"lon": 62.9
+},
+"MX919": {
+"name": "Mexico_City",
+"lat": 19.4,
+"lon": -99.7
+},
+"MYJ43": {
+"name": "Maynard",
+"lat": 42.4,
+"lon": -71.4
+},
+"MZ152": {
+"name": "Miedzeszyn",
+"lat": 52.2,
+"lon": 21.2
+},
+"NC136": {
+"name": "Nicosia",
+"lat": 35.1,
+"lon": 33.2
+},
+"ND61R": {
+"name": "Niue",
+"lat": -19.1,
+"lon": -169.9
+},
+"NI135": {
+"name": "Nicosia",
+"lat": 35.0,
+"lon": 33.2
+},
+"NI63_": {
+"name": "Norfolk_Is",
+"lat": -29.0,
+"lon": 168.0
+},
+"NK246": {
+"name": "Novokazalinsk",
+"lat": 45.5,
+"lon": 62.1
+},
+"NLA0N": {
+"name": "Natal",
+"lat": -5.7,
+"lon": -35.2
+},
+"NO369": {
+"name": "Norilsk",
+"lat": 69.4,
+"lon": 88.1
+},
+"NQJ61": {
+"name": "Narssarssuaq",
+"lat": 61.2,
+"lon": -45.4
+},
+"NR10J": {
+"name": "Nairobi",
+"lat": -1.3,
+"lon": 36.9
+},
+"NS355": {
+"name": "Novosibirsk",
+"lat": 54.6,
+"lon": 83.2
+},
+"NU159": {
+"name": "Nurmijarvi",
+"lat": 60.5,
+"lon": 24.6
+},
+"OK426": {
+"name": "Okinawa",
+"lat": 26.3,
+"lon": 127.8
+},
+"OS059": {
+"name": "Kjeller",
+"lat": 60.0,
+"lon": 11.1
+},
+"OT945": {
+"name": "Ottawa",
+"lat": 45.4,
+"lon": -75.9
+},
+"OU012": {
+"name": "Ouagadougou",
+"lat": 12.4,
+"lon": -1.5
+},
+"PA836": {
+"name": "Point_Arguello",
+"lat": 34.6,
+"lon": -120.6
+},
+"PB12M": {
+"name": "Pietersburg",
+"lat": -24.0,
+"lon": 29.5
+},
+"PB671": {
+"name": "Pevek",
+"lat": 70.8,
+"lon": 170.9
+},
+"PCJ6M": {
+"name": "Port_Lockroy",
+"lat": -64.8,
+"lon": -63.5
+},
+"PD664": {
+"name": "Provideniya_Bay",
+"lat": 64.4,
+"lon": -173.4
+},
+"PE054": {
+"name": "St_Peter-Ording",
+"lat": 54.0,
+"lon": 9.3
+},
+"PE43K": {
+"name": "Perth",
+"lat": -32.0,
+"lon": 116.1
+},
+"PK40_": {
+"name": "Pontianak",
+"lat": -0.3,
+"lon": 109.0
+},
+"PK553": {
+"name": "Petropavlovsk",
+"lat": 53.0,
+"lon": 158.7
+},
+"PLJ48": {
+"name": "Baie St Paul",
+"lat": 47.4,
+"lon": -70.5
+},
+"PM91J": {
+"name": "Puerto_Madonado",
+"lat": -12.6,
+"lon": -69.2
+},
+"PMJ06": {
+"name": "Paramaribo",
+"lat": 5.8,
+"lon": -55.2
+},
+"PMJ4K": {
+"name": "Puerto_Madryn",
+"lat": -42.7,
+"lon": -65.3
+},
+"PN909": {
+"name": "Panama",
+"lat": 9.4,
+"lon": -79.9
+},
+"PO09_": {
+"name": "South_Pole",
+"lat": -90.0,
+"lon": 0.0
+},
+"PP902": {
+"name": "Popayan",
+"lat": 2.4,
+"lon": -76.6
+},
+"PQ052": {
+"name": "Pruhonice",
+"lat": 50.0,
+"lon": 14.6,
+"gyro": 1.199
+},
+"PRJ18": {
+"name": "Puerto_Rico",
+"lat": 18.1,
+"lon": -66.2
+},
+"PSJ5J": {
+"name": "Port_Stanley",
+"lat": -51.7,
+"lon": -57.8
+},
+"PT046": {
+"name": "Poitiers",
+"lat": 46.6,
+"lon": 0.3
+},
+"PV842": {
+"name": "Platteville",
+"lat": 40.0,
+"lon": -105.3
+},
+"PY50R": {
+"name": "Port_Moresby",
+"lat": -9.4,
+"lon": 147.1
+},
+"PY52R": {
+"name": "Port_Moresby",
+"lat": -9.4,
+"lon": 142.1
+},
+"PZ374": {
+"name": "Preobrazheniya",
+"lat": 74.7,
+"lon": 113.0
+},
+"QM07_": {
+"name": "Sanae",
+"lat": -70.3,
+"lon": -2.4
+},
+"QT230": {
+"name": "Quetta",
+"lat": 30.2,
+"lon": 67.0
+},
+"RA041": {
+"name": "Rome",
+"lat": 41.8,
+"lon": 12.5
+},
+"RA72J": {
+"name": "Rarotonga",
+"lat": -21.2,
+"lon": -159.8
+},
+"RB974": {
+"name": "Resolute_Bay",
+"lat": 74.7,
+"lon": -94.9
+},
+"RKA64": {
+"name": "Reykjavik",
+"lat": 64.1,
+"lon": -21.8
+},
+"RL052": {
+"name": "Chilton",
+"lat": 51.6,
+"lon": -1.3
+},
+"RO041": {
+"name": "Rome",
+"lat": 41.8,
+"lon": 12.5,
+"gyro": 1.134
+},
+"RT034": {
+"name": "Rabat",
+"lat": 33.9,
+"lon": -6.1
+},
+"RV149": {
+"name": "Rostov",
+"lat": 47.2,
+"lon": 39.7
+},
+"SA547": {
+"name": "Yuzhno_Sakhalins",
+"lat": 47.0,
+"lon": 143.0
+},
+"SAA0K": {
+"name": "Sao_Luis",
+"lat": -2.5,
+"lon": -44.2
+},
+"SB079": {
+"name": "Svalbard",
+"lat": 78.9,
+"lon": 11.9
+},
+"SC047": {
+"name": "Paris-Saclay",
+"lat": 48.1,
+"lon": 2.3
+},
+"SC51L": {
+"name": "Scherger_Raafb",
+"lat": -12.7,
+"lon": 142.1
+},
+"SD266": {
+"name": "Salekhard",
+"lat": 66.5,
+"lon": 66.5
+},
+"SF144": {
+"name": "Simferopol",
+"lat": 44.8,
+"lon": 34.1
+},
+"SGA5M": {
+"name": "South_Georgia",
+"lat": -54.3,
+"lon": -36.5
+},
+"SH42_": {
+"name": "South_Hedland",
+"lat": -20.4,
+"lon": 118.6
+},
+"SH872": {
+"name": "Sachs_Habour",
+"lat": 72.0,
+"lon": -125.2
+},
+"SI301": {
+"name": "Singapore",
+"lat": 1.3,
+"lon": 103.8
+},
+"SJJ18": {
+"name": "San_Juan",
+"lat": 18.1,
+"lon": -66.2
+},
+"SJJ47": {
+"name": "St_Johns",
+"lat": 47.6,
+"lon": -52.7
+},
+"SL051": {
+"name": "Slough",
+"lat": 51.5,
+"lon": -0.6
+},
+"SMJ67": {
+"name": "Sondrestrom",
+"lat": 67.0,
+"lon": -50.0
+},
+"SNJ3J": {
+"name": "San_Juan",
+"lat": -31.5,
+"lon": -65.5
+},
+"SO147": {
+"name": "Sopron",
+"lat": 47.7,
+"lon": 16.1
+},
+"SO166": {
+"name": "Sodankyla",
+"lat": 67.4,
+"lon": 26.6
+},
+"SPJ2L": {
+"name": "Sao_Paulo",
+"lat": -23.5,
+"lon": -46.5
+},
+"SQ143": {
+"name": "Sofia",
+"lat": 42.7,
+"lon": 23.4
+},
+"SQ67Q": {
+"name": "Scott_Base",
+"lat": -77.9,
+"lon": 166.8
+},
+"SR53M": {
+"name": "Salisbury",
+"lat": -34.7,
+"lon": 136.8
+},
+"SSJ24": {
+"name": "San_Salvador",
+"lat": 24.1,
+"lon": -74.5
+},
+"ST837": {
+"name": "Stanford",
+"lat": 37.4,
+"lon": -122.2
+},
+"SU437": {
+"name": "Seoul",
+"lat": 37.2,
+"lon": 126.6
+},
+"SV256": {
+"name": "Sverdlovsk",
+"lat": 56.4,
+"lon": 58.6
+},
+"SW16R": {
+"name": "Syowa_Base",
+"lat": -69.0,
+"lon": 39.6
+},
+"SX834": {
+"name": "San_Diego",
+"lat": 32.6,
+"lon": -117.2
+},
+"SZ045": {
+"name": "Schwarzenburg",
+"lat": 46.4,
+"lon": 6.7
+},
+"TA90M": {
+"name": "Talara",
+"lat": -4.6,
+"lon": -81.3
+},
+"TAJ2O": {
+"name": "Tucuman",
+"lat": -26.9,
+"lon": -65.4
+},
+"TB142": {
+"name": "Tbilisi",
+"lat": 41.7,
+"lon": 44.8
+},
+"TC309": {
+"name": "Thumba",
+"lat": 8.6,
+"lon": 76.9
+},
+"TD42M": {
+"name": "Tennant_Creek",
+"lat": -19.6,
+"lon": 134.2
+},
+"TE236": {
+"name": "Tehran",
+"lat": 35.7,
+"lon": 51.4
+},
+"TF043": {
+"name": "Torino",
+"lat": 45.1,
+"lon": 7.6
+},
+"TG011": {
+"name": "Togo",
+"lat": 10.8,
+"lon": 0.7
+},
+"THJ77": {
+"name": "Thule/Qanaq",
+"lat": 77.5,
+"lon": -69.2
+},
+"TI311": {
+"name": "Tiruchirapalli",
+"lat": 10.8,
+"lon": 78.7
+},
+"TK356": {
+"name": "Tomsk",
+"lat": 56.5,
+"lon": 84.9
+},
+"TM308": {
+"name": "Trivandrum",
+"lat": 8.5,
+"lon": 77.0
+},
+"TN022": {
+"name": "Tamanrasset",
+"lat": 22.8,
+"lon": 5.5
+},
+"TO535": {
+"name": "Kokubunji",
+"lat": 35.7,
+"lon": 139.5
+},
+"TO536": {
+"name": "Kokubunji",
+"lat": 35.7,
+"lon": 139.5
+},
+"TP424": {
+"name": "Taipei",
+"lat": 25.0,
+"lon": 121.5
+},
+"TQ241": {
+"name": "Tashkent",
+"lat": 41.3,
+"lon": 69.6
+},
+"TR169": {
+"name": "Tromso",
+"lat": 69.7,
+"lon": 19.0
+},
+"TR170": {
+"name": "Tromso",
+"lat": 69.7,
+"lon": 19.0
+},
+"TS11R": {
+"name": "Tsumeb",
+"lat": -19.2,
+"lon": 17.7
+},
+"TT71P": {
+"name": "Tahiti",
+"lat": -17.7,
+"lon": -149.3
+},
+"TUJ2O": {
+"name": "Tucuman",
+"lat": -26.9,
+"lon": -65.4
+},
+"TV51R": {
+"name": "Townsville",
+"lat": -19.3,
+"lon": 146.7
+},
+"TWJ4L": {
+"name": "Trelew",
+"lat": -43.2,
+"lon": -65.3
+},
+"TX471": {
+"name": "Tiksi_Bay",
+"lat": 71.6,
+"lon": 128.9
+},
+"TZ362": {
+"name": "Tunguska",
+"lat": 61.6,
+"lon": 90.0
+},
+"TZJ2J": {
+"name": "Tupiza",
+"lat": -21.5,
+"lon": -67.7
+},
+"UAJ5M": {
+"name": "Ushuaia",
+"lat": -54.8,
+"lon": -68.3
+},
+"UI057": {
+"name": "South_Uist",
+"lat": 57.4,
+"lon": -7.3
+},
+"UP158": {
+"name": "Uppsala",
+"lat": 59.8,
+"lon": 17.6
+},
+"VA50L": {
+"name": "Vanimo",
+"lat": -2.7,
+"lon": 141.3
+},
+"VI848": {
+"name": "Victoria",
+"lat": 48.4,
+"lon": -123.4
+},
+"VO47P": {
+"name": "Vostok",
+"lat": -78.4,
+"lon": 106.9
+},
+"VT139": {
+"name": "San_Vito",
+"lat": 40.6,
+"lon": 17.8
+},
+"WA938": {
+"name": "Washington",
+"lat": 38.7,
+"lon": -77.1
+},
+"WE667": {
+"name": "Wellen",
+"lat": 66.6,
+"lon": -169.8
+},
+"WI937": {
+"name": "Wallops_Is",
+"lat": 37.8,
+"lon": -75.5
+},
+"WI949": {
+"name": "Winnipeg",
+"lat": 49.8,
+"lon": -94.4
+},
+"WK545": {
+"name": "Wakkanai",
+"lat": 45.4,
+"lon": 141.7
+},
+"WK546": {
+"name": "Wakkanai",
+"lat": 45.4,
+"lon": 141.7
+},
+"WL46O": {
+"name": "Wilkes",
+"lat": -66.9,
+"lon": 110.5
+},
+"WM344": {
+"name": "Wulumuqi",
+"lat": 43.7,
+"lon": 87.6
+},
+"WO53J": {
+"name": "Woomera",
+"lat": -30.8,
+"lon": 136.3
+},
+"WP937": {
+"name": "Wallops_Is",
+"lat": 37.8,
+"lon": -75.5
+},
+"WS832": {
+"name": "White_Sands",
+"lat": 32.3,
+"lon": -106.5
+},
+"WT43_": {
+"name": "Watheroo",
+"lat": -30.3,
+"lon": 115.9
+},
+"WU430": {
+"name": "Wuhan",
+"lat": 30.5,
+"lon": 114.3
+},
+"WY41N": {
+"name": "Wyndham_Wa",
+"lat": -15.4,
+"lon": 128.1
+},
+"XC982": {
+"name": "Fletchers_Ice",
+"lat": 75.9,
+"lon": -124.3
+},
+"XG082": {
+"name": "Arctica_Np-06",
+"lat": 82.3,
+"lon": 9.5
+},
+"XHJ86": {
+"name": "Arctica_Np-07",
+"lat": 86.3,
+"lon": -63.4
+},
+"XI434": {
+"name": "Xinxiang",
+"lat": 35.3,
+"lon": 113.9
+},
+"XM676": {
+"name": "Arctica_Np-16",
+"lat": 78.1,
+"lon": 176.5
+},
+"YA462": {
+"name": "Yakutsk",
+"lat": 62.0,
+"lon": 129.6
+},
+"YE862": {
+"name": "Yellowknife",
+"lat": 62.4,
+"lon": -114.4
+},
+"YG431": {
+"name": "Yamagawa",
+"lat": 31.2,
+"lon": 130.6
+},
+"ZS36R": {
+"name": "Zhong-Shan",
+"lat": -69.2,
+"lon": 76.2
+},
+"34502": {
+"name": "Троицк (ИЗМИРАН), «Парус-А»",
+"lat": 55.49,
+"lon": 37.29,
+"gyro": 1.286,
+"ursi": "MO155"
+}
+}
+}
