@@ -90,3 +90,19 @@ def test_report_statistics():
     lo, hi = wilson(0, 10)
     assert lo == pytest.approx(0.0, abs=1e-12) and hi == pytest.approx(0.2775, abs=1e-3)
     assert mcnemar_exact(0, 5) == pytest.approx(0.0625) and mcnemar_exact(3, 3) == 1.0 and mcnemar_exact(0, 0) == 1.0
+
+
+def test_track_stats_and_figure(tmp_path):
+    from pyon.finetune_test import track_stats, tracks_figure
+    ref = np.array([5.0, 5.5, 6.0, 6.5, np.nan, 7.0, 7.5, 8.0])
+    s = track_stats(ref + 0.1, ref)
+    assert s["n_ok"] == 7 and s["rmse"] == pytest.approx(0.1) and s["r"] == pytest.approx(1.0) and s["gross"] == 0.0
+    g = ref.copy(); g[0] = 9.0                                                 # один грубый промах: 4 МГц
+    assert track_stats(g, ref)["gross"] == pytest.approx(1 / 7) and track_stats(g, ref)["med_abs"] == 0.0
+    assert np.isnan(track_stats(np.full(8, np.nan), ref)["rmse"])              # нет значений — NaN, а не ошибка
+    day = {"src": "parus", "station": "34502", "date": "2024-01-01", "disturbed": 0, "n": 8, "hours": list(range(8)),
+           "ref": [None if np.isnan(v) else v for v in ref]}
+    for n in ("start", "u_a"):
+        day[n] = track_stats(ref + 0.2, ref) | {"foF2": [None if np.isnan(v) else v + 0.2 for v in ref]}
+    p = tracks_figure({"runs": ["start", "u_a"], "days": {"parus_2024-01-01_спок": day}}, tmp_path / "t.png")
+    assert p.exists() and p.stat().st_size > 1000

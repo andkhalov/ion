@@ -16,6 +16,7 @@ finetune.py — этап E7: дообучение сети статьи на к�
 Запуск (из корня проекта):
   python -m pyon.finetune train --run u_lognorm [--variant lognorm|baseline] [--dry] [--smoke]
   python -m pyon.finetune test --run u_lognorm      # тестовые части + контур онтологии → runs/E7/<прогон>/test.json
+  python -m pyon.finetune tracks --runs u_lognorm,u_base   # суточный ход на сутках журнала → runs/E7/tracks.json
 """
 from __future__ import annotations
 
@@ -368,23 +369,27 @@ def train(cfg: FTConfig) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["train", "test"])
+    ap.add_argument("cmd", choices=["train", "test", "tracks"])
     for k, v in asdict(FTConfig()).items():
         if isinstance(v, bool):
             ap.add_argument(f"--{k}", action="store_true", default=v)
         else:
             ap.add_argument(f"--{k}", type=type(v), default=v)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--runs", default="u_lognorm,u_base", help="tracks: прогоны E7 через запятую (на рисунке — первые два)")
     a = vars(ap.parse_args())
-    cmd, smoke = a.pop("cmd"), a.pop("smoke")
+    cmd, smoke, runs = a.pop("cmd"), a.pop("smoke"), a.pop("runs")
     cfg = FTConfig(**a)
     if smoke:
         cfg.limit, cfg.epochs, cfg.samples_per_epoch, cfg.val_per_source, cfg.stage = 200, 1, 2000, 100, "smoke"
     if cmd == "train":
         train(cfg)
-    else:
+    elif cmd == "test":
         from pyon.finetune_test import run_test
         run_test(cfg)
+    else:
+        from pyon.finetune_test import run_tracks
+        run_tracks(cfg, [r for r in runs.split(",") if r])
 
 
 if __name__ == "__main__":

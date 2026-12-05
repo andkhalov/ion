@@ -243,3 +243,105 @@ def run_test(cfg, n_test: int = 2000, gate_n: int = 300, procs: int = 6) -> dict
     log.text("test/table", "\n".join(lines), 0); log.close()
     print("→", rundir / "test.json")
     return res
+
+
+# ---------------------------------------------------------------- суточный ход на фиксированных сутках
+SRC_RU = {"giro": "GIRO", "ion2png": "Ion2Png", "dias": "DIAS", "parus": "«Парус»", "ipg": "ИПГ", "rsf": "RSF"}
+# сеть статьи и до двух прогонов: слоты 1–3 эталонной палитры, как в finetune_report (маркер — второй признак)
+TRACK_STYLE = [("#2a78d6", "o"), ("#eb6834", "s"), ("#1baf7a", "^")]
+
+
+def _r3(a) -> list:
+    return [round(float(v), 3) if np.isfinite(v) else None for v in np.asarray(a, float)]
+
+
+def track_stats(f: np.ndarray, ref: np.ndarray) -> dict:
+    """Сутки: RMSE и медиана |ΔfoF2|, корреляция Пирсона хода сети с ходом эталона, доля грубых."""
+    ok = np.isfinite(f) & np.isfinite(ref)
+    if ok.sum() < 3:
+        return {"n_ok": int(ok.sum()), "rmse": np.nan, "med_abs": np.nan, "r": np.nan, "gross": np.nan}
+    d = f[ok] - ref[ok]
+    r = float(np.corrcoef(f[ok], ref[ok])[0, 1]) if np.std(f[ok]) > 0 and np.std(ref[ok]) > 0 else np.nan
+    return {"n_ok": int(ok.sum()), "rmse": float(np.sqrt(np.mean(d ** 2))), "med_abs": float(np.median(np.abs(d))),
+            "r": r, "gross": float(np.mean(_gross(np.abs(d), ref[ok])))}
+
+
+def run_tracks(cfg, runs: list[str]) -> dict:
+    """Суточный ход foF2 на сутках набора журнала (runs/E7/logging_set.json, выбран до обучения: по источнику спокойные
+    и возмущённые сутки тестовой части): эталон, сеть статьи и прогоны E7 (runs/E7/<прогон>/weights.pt). По суткам —
+    RMSE, медиана |ΔfoF2|, корреляция с ходом эталона (Э3 §3.5, CLAUDE.md §2.5). В обучении этот ход шёл в TensorBoard
+    только рисунком (track/…). Вывод: runs/E7/tracks.json, figures/e7_tracks.png (сеть статьи и первые два прогона)."""
+    dev = torch.device(cfg.device if torch.cuda.is_available() else "cpu")
+    nets = {"start": load(ROOT / cfg.init, dev)} | {r: load(ROOT / "runs/E7" / r / "weights.pt", dev) for r in runs}
+    mf, lset = F.manifests(), json.loads((ROOT / "runs/E7/logging_set.json").read_text())
+    j, out = L.REF_CHARS.index("foF2"), {"runs": list(nets), "days": {}}
+    for src, dl_ in lset["days"].items():
+        for d in dl_:
+            df = mf[src]
+            rows = df[(df.station.astype(str) == d["station"]) & (pd.to_datetime(df.time).dt.strftime("%Y-%m-%d") == d["date"])]
+            rows = rows.sort_values("time").reset_index(drop=True)
+            if cfg.limit:
+                rows = rows.head(cfg.limit)
+            data = F.decode(F.dataset(src, rows, False, cfg), min(cfg.workers, 4))
+            if data is None:
+                continue
+            ref, t = data[3][:, j].numpy().astype(float), pd.to_datetime(rows.time)
+            e = {"src": src, "station": d["station"], "date": d["date"], "disturbed": int(d["disturbed"]), "n": len(rows),
+                 "hours": (t.dt.hour + t.dt.minute / 60).round(3).tolist(), "ref": _r3(ref)}
+            for name, net in nets.items():
+                _, _, f = F.evaluate(net, data, rows, dev)
+                e[name] = track_stats(f, ref) | {"foF2": _r3(f)}
+            key = f"{src}_{d['date']}_{'возм' if d['disturbed'] else 'спок'}"
+            out["days"][key] = e
+            print(f"  {key:28s} N {len(rows):3d} | " + " | ".join(
+                f"{n}: RMSE {e[n]['rmse']:.3f}, r {e[n]['r']:.3f}" for n in nets), flush=True)
+    path = ROOT / "runs/E7/tracks.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    print("→", path)
+    if not cfg.limit:
+        print("→", tracks_figure(out, ROOT / "figures/e7_tracks.png"))
+    return out
+
+
+def tracks_figure(out: dict, path: Path) -> Path:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    names = out["runs"][:3]
+    keys = list(out["days"])
+    srcs = list(dict.fromkeys(out["days"][k]["src"] for k in keys))
+    fig, axes = plt.subplots(len(srcs), 2, figsize=(6.9, 1.55 * len(srcs) + 0.6), squeeze=False, sharex=True,
+                             constrained_layout=True)
+    for i, src in enumerate(srcs):
+        for c, q in enumerate((0, 1)):
+            ax = axes[i, c]
+            e = next((out["days"][k] for k in keys if out["days"][k]["src"] == src and out["days"][k]["disturbed"] == q), None)
+            if e is None:
+                ax.set_visible(False)
+                continue
+            h = np.asarray(e["hours"], float)
+            ref = np.asarray([np.nan if v is None else v for v in e["ref"]], float)
+            for (color, marker), n in zip(TRACK_STYLE, names):
+                f = np.asarray([np.nan if v is None else v for v in e[n]["foF2"]], float)
+                ok = np.isfinite(f)
+                ax.plot(h[ok], f[ok], "-", color=color, lw=1.0, marker=marker, ms=2.2, markevery=4,
+                        label=("сеть статьи" if n == "start" else f"E7 {n}") if i == 0 and c == 0 else None)
+            ok = np.isfinite(ref)
+            ax.plot(h[ok], ref[ok], "o", ms=2.0, color="#0b0b0b", label="эталон" if i == 0 and c == 0 else None, zorder=3)
+            rm = " · ".join(f"{e[n]['rmse']:.2f}".replace(".", ",") for n in names)
+            ax.set_title(f"{SRC_RU.get(src, src)} {e['station']} {e['date']} ({'возм.' if q else 'спок.'}); RMSE {rm} МГц",
+                         fontsize=7, loc="left", color="#0b0b0b")
+            ax.set_xlim(0, 24); ax.set_xticks([0, 6, 12, 18, 24])
+            ax.tick_params(labelsize=7, colors="#52514e", length=2)
+            ax.grid(color="#e1e0d9", lw=0.5)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            if c == 0:
+                ax.set_ylabel("foF2, МГц", fontsize=7)
+            if i == len(srcs) - 1:
+                ax.set_xlabel("UT, ч", fontsize=7)
+    fig.legend(loc="outside upper center", ncol=len(names) + 1, frameon=False, fontsize=7)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=200, facecolor="#fcfcfb")
+    plt.close(fig)
+    return path
