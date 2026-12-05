@@ -2,9 +2,20 @@ cff-version: 1.2.0
 message: "If you use the ion software or ontology, please cite this version."
 type: software
 title: "ion: Ontology-guided interpretation of vertical and oblique ionograms"
-version: "1.0.0"
-date-released: "2026-11-19"
+version: "standalone-v1.0.0"
+date-released: "2026-12-05"
+doi: "10.5281/zenodo.24868427"
 repository-code: "https://github.com/andkhalov/ion"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24868427"
+    description: "Version standalone-v1.0.0: local application with installer and trained weights"
+  - type: doi
+    value: "10.5281/zenodo.24369809"
+    description: "Concept DOI: all versions of ion in Zenodo"
+  - type: doi
+    value: "10.5281/zenodo.24369810"
+    description: "Version v1.0.0"
 authors:
   - family-names: Schiriy
     given-names: Andrey O.
@@ -25,8 +36,11 @@ abstract: >-
   Research software and OWL/SHACL ontology for interpreting ionospheric echoes.
   The repository contains routines for reading Digisonde ionograms, synthesizing
   oblique traces, training segmentation networks with physical constraints and
-  checking the consistency of predicted modes. It includes ontology test scenes;
-  the full sounding corpus and trained network weights are not bundled.
+  checking the consistency of predicted modes; it includes ontology test scenes.
+  Release standalone-v1.0.0 adds standalone/, a self-contained local application
+  for Windows, macOS and Linux: an installer with pinned dependencies, the two
+  trained network weights, the ontology checked without a triple store, sample
+  ionograms and documentation. The full sounding corpus is not bundled.
 keywords:
   - ionogram
   - oblique sounding
